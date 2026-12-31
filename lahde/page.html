@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>Kerrostalon jäykistyslaskenta</title>
+<meta name="claude:search" content="Laskentaohjelma teräsbetonisen kerrostalon jäykistykselle. Käyttäjä syöttää seinät, kerrokset ja kuormat ja saa tuuli- ja lumikuormat maastoluokasta ja sijainnista, rungon stabiliteetin, jäykistävien seinien voimasuureet sekä perustuskuormat. Tumma työkalu, jossa seinät piirretään ja venytetään pohjakuvassa ja väritetään käyttöasteen mukaan. Shear wall bracing calculator, Eurocode 2.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*TYYLI*/
+</style></head><body>
+<div class="top np"><a href="https://eraste.fi/">eraste.fi</a> / Jäykistyslaskin</div>
+<header><div><h1>Kerrostalon jäykistyslaskenta</h1><div class="mut" id="sub"></div></div>
+<div class="tools"><button id="undo">Kumoa</button><button id="open">Avaa projekti</button><button id="save">Tallenna projekti</button><button id="csv">Vie tulokset (CSV)</button><button id="print">Tulosta</button><input type="file" id="file" accept=".json" hidden></div></header>
+<nav id="nav"></nav>
+<main><div id="msgs" role="status"></div>
+<section id="runko"><div class="hero"><div class="card"><div class="row np" style="justify-content:space-between"><div class="row"><button id="msel" aria-pressed="true">Valitse ja venytä</button><button id="mdraw" aria-pressed="false">Piirrä seinä</button></div><label class="row"><span class="mut">Väritys</span><select id="uk"><option value="max">Puristus tai leikkaus</option><option value="uC">Puristus</option><option value="uV">Leikkaus</option><option value="K">Kaatuminen</option></select></label></div><p class="mut np" id="pinfo"></p><div id="plan"></div><div id="scale" class="scale"></div><div id="wedit" class="np"></div></div><div id="rsum" style="display:grid;gap:16px"></div></div><div id="rtab" style="display:grid;gap:22px"></div></section><section id="lahtotiedot" hidden></section><section id="seinat" hidden></section><section id="voimasuureet" hidden></section><section id="valipohjat" hidden></section><section id="perustukset" hidden></section>
+<section id="perusteet" hidden><div><h2>Laskentaperusteet ja rajaukset</h2></div><div class="two"><div><h3>Menetelmä</h3><ul>
+<li>Välipohjat ovat jäykkiä levyjä. Seinät ovat perustuksesta jäykästi tuettuja ulokkeita, jotka jäykistävät vain omassa suunnassaan. Seinän jäykkyys on k = k* · E / (H³/3I + 2(1+ν) · 1,2 · H/A), ν = 0,2.</li>
+<li>Kiertokeskiö ja seinävoimat ratkaistaan levyn siirtymistä ja kiertymästä. Tuuli lasketaan erikseen X- ja Y-suunnassa. Seinälle valitaan epäedullisempi, etumerkki voi olla kumpi tahansa.</li>
+<li>Tuuli: q<sub>p</sub>(z) maastoluokasta, v<sub>b,0</sub> = 21 m/s koko maassa, ρ = 1,25 kg/m³ (SFS-EN 1991-1-4 ja <a class="b" href="https://www.edilex.fi/data/rakentamismaaraykset/Actions_on_structures_instructions_2016.pdf">kansallinen liite</a>). Paineen ja imun kertoimet ovat taulukosta 7.1, ja niiden summaa pienennetään korrelaatiokertoimella 0,85–1,0 (kohta 7.2.2). Korkeusvyöhykkeet ovat kuvan 7.4 mukaiset, ja kansallinen liite sallii ne myös suojan puolelle. Suunta- ja vuodenaikakertoimet ovat 1,0.</li>
+<li>Kokonaistuulivoima lasketaan RIL 201-1:n mukaan kahdella tavalla: pintapaineilla ja voimakertoimella c<sub>f</sub> (taulukot 5.1S ja 5.2S, kaavat 5.3 ja 5.4S). Ohje sallii kummankin. Oletuksena käytetään suurempaa. Voimakerroin sisältää pintojen kitkan.</li>
+<li>Rakennekerroin c<sub>s</sub>c<sub>d</sub> on oletuksena 1,0. Se on sallittu, kun rungossa on kantavat seinät ja korkeus on alle 100 m ja alle neljä kertaa tuulensuuntainen mitta. Kuvan 5.3S pienemmän arvon voi syöttää käsin.</li>
+<li>Epäsymmetrinen tuuli (kuva 7.1): tuulen puolen paine kasvaa nollasta täyteen arvoon leveyden matkalla ja imu on tasainen. Seinälle valitaan se tapaus, joka antaa suurimman momentin seinän alapäähän.</li>
+<li>Lumi: s = µ · C<sub>e</sub> · C<sub>t</sub> · s<sub>k</sub>, C<sub>t</sub> = 1,0. Jos katon lyhyempi sivu on vähintään 50 m, C<sub>e</sub> suurennetaan asetuksen 6/16 taulukon 1 mukaan.</li>
+<li>Tuulikuorma jaetaan kerrostasoille puolikkaiden kerroskorkeuksien mukaan. Ylimpään tasoon lisätään räystään ylitys. Sokkeliin ei kohdistu tuulta.</li>
+<li>Vinous: θ = 1/200 · αh · αm (EC2 5.2). Vaakavoima on θ kertaa kunkin tason pystykuorma, ja se lisätään jokaiseen yhdistelmään.</li>
+<li>Toinen kertaluku: F<sub>V,Ed</sub> ≤ 0,31 · n/(n+1,6) · ΣE<sub>cd</sub>I/L² (EC2 5.8.3.3). Jos ehto ei täyty, vaakavoimia suurennetaan liitteen H mukaan.</li>
+<li>Reunajännitykset ovat kimmoisia: q = N/L ± 6M/L². Jos reuna on vedetty, vetoresultantti T pitää ottaa raudoituksella tai ankkuroinnilla.</li>
+<li>Puristus tarkistetaan raudoittamattomana seinänä (EC2 12.6.5.2), nurjahduspituutena kerroskorkeus. Leikkaus: τ = 1,5V/A<sub>cc</sub> ≤ f<sub>cvd</sub> (EC2 12.6.3). Vaakasauma: V ≤ µN, ylitys tappivoimana.</li>
+<li>Pystysauma: v = V·S/I on leikkausvuo (kN/m). Kerroskohtainen voima on v kertaa kerroskorkeus.</li></ul></div>
+<div><h3>Ei sisälly laskentaan</h3><ul><li>Maanpaine, onnettomuuskuormat ja jatkuva sortuma, palomitoitus muuten kuin seinän paksuuden osalta sekä maanjäristys.</li><li>Mäkien ja jyrkänteiden vaikutus tuuleen, korkeat naapurirakennukset, rakennekertoimen laskenta. Lumen kinostuminen katolle.</li><li>Seinät, jotka alkavat tai päättyvät eri kerroksissa, sekä aukkojen palkit. Aukkojen vaikutus annetaan k*-kertoimella ja ehjällä osuudella.</li><li>Yhteen liitettyjen seinien L-, T- ja U-poikkileikkaukset sekä aukkojen vaikutus välipohjalevyyn.</li><li>Rungon vääntönurjahdus, perustusten painuma ja joustava tuenta.</li><li>Seinien raudoituksen mitoitus. Ohjelma antaa vedon vaatiman teräsalan ja vähimmäisraudoituksen.</li><li>Anturan ja maapohjan mitoitus. Perustuskuormat ovat anturan yläpinnan tasossa ilman anturan painoa.</li></ul>
+<h3>Vastuu</h3><p>Ohjelma on suunnittelun apuväline. Vastaava rakennesuunnittelija tarkistaa lähtötiedot, kertoimet ja tulokset ennen käyttöä.</p></div></div></section>
+</main><div id="say" role="status"></div>
+<script id="engine">
+/*ENGINE*/
+</script>
+<script id="sample" type="application/json">/*SAMPLE*/</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(v,d=0)=>Number.isFinite(v)?(Math.abs(v)<.5*10**-d?0:v).toLocaleString('fi-FI',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const num=s=>{const t=String(s).replace(/[\s\u00a0\u202f]/g,'').replace(/[−–]/g,'-').replace(',','.');return t!==''&&isFinite(t)?+t:NaN};
+const TABS=[['runko','Runko'],['lahtotiedot','Lähtötiedot'],['seinat','Seinät'],['voimasuureet','Seinän voimasuureet'],['valipohjat','Välipohjat'],['perustukset','Perustuskuormat'],['perusteet','Laskentaperusteet']];
+const PAIKAT=Object.entries({Alahärmä:2,Eno:2.65,Espoo:2.7,Forssa:2.4,Hamina:2.75,Heinola:2.5,Helsinki:2.5,Hyvinkää:2.75,Hämeenlinna:2.5,Iisalmi:2.6,Ilomantsi:2.75,Imatra:2.75,Ivalo:2.5,Joensuu:2.55,Jyväskylä:2.5,Järvenpää:2.75,Kajaani:2.95,Kankaanpää:2.5,Karjaa:2.75,Kauhajoki:2.5,Kemi:2.95,Kemijärvi:2.75,Kerava:2.75,Kiiminki:2.5,Kokkola:2,Kotka:2.6,Kouvola:2.6,Kuhmo:2.95,Kuopio:2.5,Kuusamo:3.2,Lahti:2.6,Lappeenranta:2.75,Lieksa:2.75,Lohja:2.75,Loimaa:2.05,Lokka:3,Maarianhamina:2,Mikkeli:2.5,Naantali:2.4,Nurmes:2.75,Oulu:2.4,Pieksämäki:2.5,Pietarsaari:2,Pori:2,Porvoo:2.5,Pudasjärvi:2.8,Raahe:2.1,Raasepori:2.5,Ranua:3,Rauma:2,Riihimäki:2.75,Rovaniemi:2.95,Salo:2.75,Savonlinna:2.5,Seinäjoki:2.3,Sodankylä:2.8,Suomussalmi:3,Tampere:2.5,Tornio:3,Turku:2.5,Uusikaupunki:2.05,Vaasa:2,Valkeakoski:2.4,Vammala:2.15,Vantaa:2.65,Varkaus:2.5,Ylivieska:2,Äänekoski:2.5}); // sk luettu asetuksen 6/16 kartasta
+const TC=[['0','0: avomeri tai merelle avoin rannikko'],['I','I: järvi tai tasainen, esteetön alue'],['II','II: matala kasvillisuus, erillisiä esteitä'],['III','III: esikaupunki, kylä tai metsä'],['IV','IV: kaupunkikeskusta, yli 15 % rakennuksia, keskikorkeus yli 15 m']];
+const SAMPLE=$('sample').textContent,KEY='jaykistys-v1';
+let p=JSON.parse(SAMPLE),sel=14,comboI=-1,fl=-1,R,hist=[],tab='runko';
+$('nav').innerHTML=TABS.map(([i,n])=>`<a href="#${i}" data-t="${i}">${n}</a>`).join('');
+const say=t=>{$('say').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('say').textContent='',4000)};
+const migrate=q=>{if(q&&typeof q==='object'){if(q.wind&&typeof q.wind==='object')q.wind={mode:'k',tc:'III',vb:21,cscd:1,meth:'max',asym:1,...q.wind};if(q.mat&&typeof q.mat==='object')q.mat={rei:0,...q.mat};q.snow={mode:'k',place:'',sk:2.5,ce:1,slope:0,este:0,...(q.snow&&typeof q.snow==='object'?q.snow:{})}}if(q&&typeof q==='object')q.slab={span:'A',...(q.slab&&typeof q.slab==='object'?q.slab:{})};return q};
+const valid=q=>q&&q.v===1&&['info','geo','wind','mat'].every(k=>q[k]&&typeof q[k]==='object')&&['types','other','floors','walls','combos'].every(k=>Array.isArray(q[k]))
+ &&Object.values(q.geo).concat(Object.values(q.mat),['x','y','vb','cscd','asym'].map(k=>q.wind[k]),['sk','ce','slope','este'].map(k=>q.snow[k])).every(Number.isFinite)&&TC.some(t=>t[0]===q.wind.tc)&&['max','cf','cp'].includes(q.wind.meth)&&['A','X','Y'].includes(q.slab.span)&&Object.keys(JSON.parse(SAMPLE).geo).every(k=>k in q.geo)&&Object.keys(JSON.parse(SAMPLE).mat).every(k=>k in q.mat)
+ &&q.floors.every(f=>[f.h,f.g,f.q].every(Number.isFinite))&&q.types.every(t=>Number.isFinite(t.g))&&q.other.every(o=>Number.isFinite(o.g)&&Number.isFinite(o.jm))&&q.combos.every(c=>[c.G,c.Q,c.S,c.W].every(Number.isFinite))
+ &&q.walls.every(w=>['id','x1','y1','x2','y2','b','trib','ehja','k','joint'].every(k=>Number.isFinite(w[k])));
+const push=()=>{hist.push(JSON.stringify(p));if(hist.length>60)hist.shift()};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({p,sel}))}catch{}};
+// ---- syöttökentät: data-p = polku, esim. geo.bx
+const get=a=>a.split('.').reduce((o,k)=>o[k],p),set=(a,v)=>{const k=a.split('.'),l=k.pop();k.reduce((o,x)=>o[x],p)[l]=v};
+const I=(a,lab)=>`<input inputmode="decimal" id="${a}" data-p="${a}" value="${esc(String(get(a)).replace('.',','))}" aria-label="${esc(lab||a)}">`;
+const T=(a,lab,c='')=>`<input class="${c}" id="${a}" data-p="${a}" data-s value="${esc(get(a))}" aria-label="${esc(lab||a)}">`;
+const O=(a,opts,lab)=>`<select id="${a}" data-p="${a}" data-s aria-label="${esc(lab||a)}">${opts.map(([v,n])=>`<option value="${esc(v)}"${String(get(a))===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const F=(a,n,u='')=>`<label class="f"><span>${n}</span>${I(a,n)}<span class="mut">${u}</span></label>`;
+const S=(a,o,n)=>`<label class="f t w"><span>${n}</span>${O(a,o,n.replace(/<[^>]+>/g,''))}</label>`;
+const act=(a,n,x='')=>`<button data-a="${a}" ${x}>${n}</button>`,del=(k,i,n)=>`<button data-a="del" data-k="${k}" data-i="${i}" aria-label="Poista ${esc(n)}">Poista</button>`;
+const tbl=(h,r,l=[])=>`<div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${l.includes(i)?' class="l"':''}>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
+const td=(...c)=>c.map(x=>`<td>${x}</td>`).join('');
+function inputs(){
+ const nf=p.floors.length;
+ $('lahtotiedot').innerHTML=`<div class="two"><div><h3>Kohde</h3>${['kohde|Kohde','tekija|Tekijä','pvm|Päiväys'].map(x=>{const[k,n]=x.split('|');return`<label class="f t"><span>${n}</span>${T('info.'+k,n)}</label>`}).join('')}
+ <h3 style="margin-top:16px">Rakennus</h3>${F('geo.bx','Leveys X-suunnassa','mm')}${F('geo.by','Syvyys Y-suunnassa','mm')}${F('geo.x0','Vasemman alanurkan X','mm')}${F('geo.y0','Vasemman alanurkan Y','mm')}${F('geo.area','Kerrosala','m²')}${F('geo.plinth','Sokkelin korkeus','mm')}${F('geo.parapet','Räystään ylitys','mm')}${F('geo.gbase','Alapohjan omapaino seinille','kN/m²')} <h3 style="margin-top:16px">Materiaalit ja rajat</h3>${F('mat.fck','Betonin lieriölujuus f<sub>ck</sub>','MPa')}${F('mat.gc','Betonin osavarmuus γ<sub>c</sub>')}${F('mat.fyk','Raudoitus f<sub>yk</sub>','MPa')}${F('mat.kfi','Kuormakerroin K<sub>FI</sub>')}${F('mat.mu','Vaakasauman kitka µ')}${F('mat.e0','Tasokuorman epäkeskisyys seinällä','mm')}${F('mat.halk','Jäykkyyden osuus (1 = halkeilematon)')}${F('mat.dlim','Siirtymäraja H / …')}${S('mat.rei',[['0','Ei tarkisteta'],...[30,60,90,120,180,240].map(x=>[x,'REI '+x])],'Seinien paloluokka')}</div>
+ <div><h3>Tuulikuorma</h3>${S('wind.mode',[['n','Lasketaan maastoluokasta'],['k','Syötetään käsin']],'Laskentatapa')}${p.wind.mode==='n'?S('wind.tc',TC,'Maastoluokka')+S('wind.meth',[['max','Suurempi menetelmistä'],['cf','Voimakerroin c_f'],['cp','Pintapaineet c_pe']],'Kokonaisvoima')+F('wind.vb','Tuulennopeuden perusarvo v<sub>b,0</sub>','m/s')+F('wind.cscd','Rakennekerroin c<sub>s</sub>c<sub>d</sub>'):F('wind.x','Tuuli X-suuntaan (imu + paine)','kN/m²')+F('wind.y','Tuuli Y-suuntaan (imu + paine)','kN/m²')}${S('wind.asym',[['1','Mukana'],['0','Ei mukana']],'Epäsymmetrinen tuuli (vääntö)')}${F('geo.ecc','Vaakakuorman lisäepäkeskisyys','% sivusta')}
+ <h3 style="margin-top:16px">Katon lumikuorma</h3>${S('snow.mode',[['n','Lasketaan sijainnista'],['k','Syötetään kerrostaulukkoon']],'Laskentatapa')}${p.snow.mode==='n'?S('snow.place',[['','Oma arvo kartasta'],...PAIKAT.map(([n,v])=>[n,`${n}, ${fmt(v,2)}`])],'Paikkakunta')+F('snow.sk','Maanpinnan lumikuorma s<sub>k</sub>','kN/m²')+S('snow.ce',[['0.8','Tuulinen, 0,8'],['1','Normaali, 1,0'],['1.2','Suojaisa, 1,2']],'Tuulensuojaisuus C<sub>e</sub>')+F('snow.slope','Katon kaltevuus','°')+S('snow.este',[['0','Ei'],['1','On']],'Lumieste tai kaide')+'<div id="snowout"></div>':''}</div></div>
+ <div id="windout"></div>
+ <div><h3>Kerrokset ylhäältä alas</h3><p class="mut">Kuormat kuuluvat kerroksen kattotasoon. Lumi erotetaan hyötykuormasta, koska yhdistelykertoimet eroavat.</p>${tbl(['Kerros','Korkeus mm','Omapaino g<sub>k</sub> kN/m²','Muuttuva q<sub>k</sub> kN/m²','Kuorman laji',''],[...p.floors.keys()].reverse().map(i=>`<tr>${td(T(`floors.${i}.n`,'Kerroksen nimi','nm'),I(`floors.${i}.h`,'Kerroskorkeus'),I(`floors.${i}.g`,'Tason omapaino'),p.snow.mode==='n'&&p.floors[i].t==='S'?'<span data-sq>–</span>':I(`floors.${i}.q`,'Muuttuva kuorma'),O(`floors.${i}.t`,[['Q','Hyöty'],['S','Lumi']],'Kuorman laji'),del('floors',i,p.floors[i].n))}</tr>`),[4])}<div class="row" style="margin-top:8px">${act('addfloor','Lisää kerros')}<span class="mut">${nf} kerrosta</span></div></div>
+ <div class="two"><div><h3>Seinärakenteet</h3>${tbl(['Tunnus','Paino kN/m²',''],p.types.map((t,i)=>`<tr>${td(T(`types.${i}.id`,'Tunnus'),I(`types.${i}.g`,'Paino'),del('types',i,t.id))}</tr>`))}<div style="margin-top:8px">${act('addtype','Lisää rakenne')}</div></div>
+ <div><h3>Ei-jäykistävät seinät</h3><p class="mut">Paino vaikuttaa rungon vinousvoimaan ja stabiliteettiin.</p>${tbl(['Nimi','Paino kN/m²','Pituus m/krs',''],p.other.map((t,i)=>`<tr>${td(T(`other.${i}.n`,'Nimi'),I(`other.${i}.g`,'Paino'),I(`other.${i}.jm`,'Pituus'),del('other',i,t.n))}</tr>`))}<div style="margin-top:8px">${act('addother','Lisää seinä')}</div></div></div>
+ <div><h3>Kuormitusyhdistelmät</h3><p class="mut">Oletukset: SFS-EN 1990 ja Suomen kansallinen liite, asuintilat, lumi s<sub>k</sub> &lt; 2,75 kN/m². K<sub>FI</sub> kertoo murtorajatilan epäedulliset kuormat.</p>${tbl(['Nimi','Rajatila','Omapaino','Hyöty','Lumi','Tuuli',''],p.combos.map((c,i)=>`<tr>${td(T(`combos.${i}.n`,'Nimi','nm cn'),O(`combos.${i}.t`,[['MRT','MRT'],['KRT','KRT']],'Rajatila'),...['G','Q','S','W'].map(k=>I(`combos.${i}.${k}`,k)),del('combos',i,c.n))}</tr>`))}<div style="margin-top:8px">${act('addcombo','Lisää yhdistelmä')}</div></div>
+ <div class="row">${act('blank','Tyhjennä uudeksi projektiksi')}${act('sample','Palauta esimerkkikohde')}</div>`;
+ const ty=p.types.map(t=>[t.id,t.id]);
+ $('seinat').innerHTML=`<div><h2>Jäykistävät seinät</h2><p class="mut" style="margin-top:8px">Koordinaatit ovat seinän keskilinjalla. Jäykkyyskerroin k* pienentää seinän jäykkyyttä aukkojen vuoksi. Ehjä osuus pienentää omapainoa. Pystysauman etäisyys 0 tarkoittaa, ettei saumaa ole.</p>
+ ${tbl(['Nimi','Alku X mm','Alku Y mm','Loppu X mm','Loppu Y mm','Paksuus mm','Rakenne','Kuormitus&shy;leveys mm','Ehjä osuus %','k*','Pystysauma alusta mm',''],p.walls.map((w,i)=>`<tr>${td(T(`walls.${i}.name`,'Nimi','nm'),...['x1','y1','x2','y2','b'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],'Rakenne'),...['trib','ehja','k','joint'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),del('walls',i,w.name))}</tr>`))}<div style="margin-top:8px">${act('addwall','Lisää seinä')}</div></div>
+ <div id="seinaout"></div>
+ <div><h3>Liitä seinät Excelistä tai AutoCADista</h3><p class="mut">Sarakkeet laskentapohjan järjestyksessä: Angle, End X, End Y, Length, Start X, Start Y, paksuus (mm). Liittäminen korvaa nykyiset seinät. Kuormitusleveys ja rakenne täydennetään taulukkoon.</p><textarea id="paste" rows="5" placeholder="90&#9;320&#9;17225&#9;16800&#9;320&#9;425&#9;150"></textarea><div style="margin-top:8px">${act('paste','Korvaa seinät liitetyillä')}</div></div>`;
+}
+// ---- tulokset
+const wall=()=>R.walls.find(w=>w.id===sel)||R.walls[0];
+const chk=(u,ok=u<=1)=>`<span class="${ok?'':'bad'}">${fmt(u*100)} % ${ok?'OK':'ylittyy'}</span>`;
+// ---- pohjakuva: väritys käyttöasteen mukaan, seinien valinta, venytys ja piirto
+const PL=$('plan');let uk='max',mode='sel',drag=null,VW=null;
+const BIN=[[.25,'0–25 %'],[.5,'25–50 %'],[.75,'50–75 %'],[.9,'75–90 %'],[1,'90–100 %'],[Infinity,'yli 100 %']];
+const util=w=>uk==='max'?Math.max(w.gov.uC.v,w.gov.uV.v):w.gov[uk].v;
+const box=()=>{const g=p.geo,xs=p.walls.flatMap(w=>[w.x1,w.x2]).concat(g.x0,g.x0+g.bx),ys=p.walls.flatMap(w=>[w.y1,w.y2]).concat(g.y0,g.y0+g.by);
+ const W=700,a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),s=Math.min((W-130)/Math.max(b-a,1e3),640/Math.max(d-c,1e3));const H=(d-c)*s+110,w=(b-a)*s+240,z=Math.min(PL.clientWidth/w,Math.max(420,innerHeight-330)/H)||1;return{W:w,a,b,c,d,s,H,ox:120,fs:Math.min(18,Math.max(12,12.5/z))}};
+function plan(){
+ const v=VW=drag?.V||box(),{W,H,a,c,d,s,ox,fs}=v,g=p.geo,X=x=>ox+(x-a)*s,Y=y=>H-55-(y-c)*s,ok=R&&!R.err.length,res=new Map(ok?R.walls.map(w=>[w.id,w]):[]);
+ const ln=(w,col,wd,x='')=>`<line x1="${X(w.x1)}" y1="${Y(w.y1)}" x2="${X(w.x2)}" y2="${Y(w.y2)}" stroke="${col}" stroke-width="${wd}" ${x}/>`,halo='stroke="var(--soft)" stroke-width="4" paint-order="stroke"';
+ const st=p.walls.map(w=>{const r=res.get(w.id),u=r?util(r):NaN,k=BIN.findIndex(b=>u<=b[0]);return{w,u,col:r?`var(--u${k+1})`:'var(--wall)',L:Math.hypot(w.x2-w.x1,w.y2-w.y1)}});
+ const pc=u=>u>9.98?'yli 999 %':fmt(u*100)+' %',wd=w=>Math.max(8,w.b*s);
+ const ws=st.map(({w,u,col})=>`<g data-pw="${w.id}" class="${w.id===sel?'sel':''}"><title>${esc(w.name)}${Number.isFinite(u)?': '+pc(u):''}</title>${ln(w,'transparent',26)}${w.id===sel?ln(w,'var(--ink)',wd(w)+5):''}${ln(w,col,wd(w))}</g>`).join('');
+ const lb=st.map(({w,u,L})=>{const h=Math.abs(w.x2-w.x1)>=Math.abs(w.y2-w.y1),lf=!h&&L*s<70;return`<text x="${X((w.x1+w.x2)/2)+(h?0:lf?-10:10)}" y="${Y((w.y1+w.y2)/2)+(h?-10:4)}" font-size="${fs}" text-anchor="${h?'middle':lf?'end':'start'}" ${halo} pointer-events="none"><tspan font-weight="600">${esc(w.name.replace(/^Seinä /,''))}</tspan>${Number.isFinite(u)?` <tspan style="fill:var(--mut)">${pc(u)}</tspan>`:''}</text>`}).join('');
+ const S=mode==='sel'||drag?p.walls.find(w=>w.id===sel):null,hs=S?[1,2].map(k=>`<g data-h="${k}"><circle cx="${X(S['x'+k])}" cy="${Y(S['y'+k])}" r="20" fill="transparent"/><circle cx="${X(S['x'+k])}" cy="${Y(S['y'+k])}" r="7" fill="var(--soft)" stroke="var(--ink)" stroke-width="3"/></g>`).join(''):'';
+ const gd=(drag?.guide||[]).map(q=>q[0]==='x'?`<line x1="${X(q[1])}" x2="${X(q[1])}" y1="10" y2="${H-10}" stroke="var(--acc)" stroke-dasharray="4 4"/>`:`<line y1="${Y(q[1])}" y2="${Y(q[1])}" x1="10" x2="${W-10}" stroke="var(--acc)" stroke-dasharray="4 4"/>`).join('');
+ let c1='';if(ok){const kx=X(R.X*1e3),ky=Y(R.Y*1e3),qx=X(R.cx*1e3),qy=Y(R.cy*1e3),near=Math.abs(ky-qy)<20&&Math.abs(kx-qx)<130;
+  const pt=(x,y,t,dy,m)=>`${m}<text x="${x+13}" y="${y+dy}" font-size="${fs}" ${halo}>${t}</text>`;
+  c1=`<g pointer-events="none">${pt(kx,ky,'kiertokeskiö',near&&ky<=qy?-9:18,`<circle cx="${kx}" cy="${ky}" r="6" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.5"/>`)}${pt(qx,qy,'kuorman keskiö',near&&ky<=qy?22:-9,`<path d="M${qx-7} ${qy}h14M${qx} ${qy-7}v14" stroke="var(--ink)" stroke-width="2.5"/>`)}
+ <line x1="${X(a)-56}" y1="${qy}" x2="${X(a)-10}" y2="${qy}" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ar)"/><text x="${X(a)-14}" y="${qy-14}" font-size="${fs}" text-anchor="end" ${halo}>W<tspan font-size="${fs*.75}">x</tspan> ${fmt(R.Wk.X)} kN</text>
+ <line x1="${qx}" y1="${H-6}" x2="${qx}" y2="${H-46}" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ar)"/><text x="${qx+12}" y="${H-14}" font-size="${fs}">W<tspan font-size="${fs*.75}">y</tspan> ${fmt(R.Wk.Y)} kN</text></g>`}
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pohjakuva: seinät väritettynä käyttöasteen mukaan, kiertokeskiö ja tuulen resultantit"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+ <rect x="${X(g.x0)}" y="${Y(g.y0+g.by)}" width="${g.bx*s}" height="${g.by*s}" fill="none" stroke="var(--mut)" stroke-dasharray="6 5"/>${gd}${ws}${lb}${c1}${hs}</svg>`;
+}
+const wtxt=w=>`${w.name}: L = ${fmt(Math.hypot(w.x2-w.x1,w.y2-w.y1)/1e3,2)} m, (${fmt(w.x1)}; ${fmt(w.y1)}) – (${fmt(w.x2)}; ${fmt(w.y2)}) mm`;
+const hint=()=>{$('pinfo').textContent=drag?.w?wtxt(drag.w):mode==='draw'?'Vedä uusi seinä alkupisteestä loppupisteeseen. Vaihto-näppäin sallii vinon seinän, Esc lopettaa.':'Valitse seinä. Venytä sitä päiden palloista tai siirrä vetämällä keskeltä.'};
+function wedit(){
+ const i=p.walls.findIndex(w=>w.id===sel);if(i<0){$('wedit').innerHTML='';return}
+ const w=p.walls[i],ty=p.types.map(t=>[t.id,t.id]),L=(n,h)=>`<label>${n}${h}</label>`,q=k=>I(`walls.${i}.${k}`,w.name+' '+k).replace(/ id="[^"]*"/,'');
+ $('wedit').innerHTML=`<div class="row" style="margin-top:10px"><label for="selp">Seinä</label><select id="selp">${p.walls.map(x=>`<option value="${x.id}"${x===w?' selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="#voimasuureet">Voimasuureet</a><button data-a="del" data-k="walls" data-i="${i}">Poista seinä</button></div>
+ <div class="we">${L('Alku X mm',q('x1'))}${L('Alku Y mm',q('y1'))}${L('Loppu X mm',q('x2'))}${L('Loppu Y mm',q('y2'))}${L('Paksuus mm',q('b'))}${L('Kuormitusleveys mm',q('trib'))}${L('Rakenne',O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],w.name+' rakenne').replace(/ id="[^"]*"/,''))}</div>${w.trib>0?'':'<p class="msg warn" style="margin-top:8px">Kuormitusleveys on 0, joten seinälle ei tule kuormaa välipohjista. Anna se, jos seinä on kantava.</p>'}`;
+}
+const pick=i=>{sel=i;comboI=-1;store();wedit();out()};
+const sync=t=>{if(!/^(walls|types)\./.test(t.dataset.p))return;t.closest('#wedit')?inputs():wedit()};
+$('scale').innerHTML=BIN.map((b,i)=>`<span><i style="background:var(--u${i+1})"></i>${b[1]}</span>`).join('');
+function runko(){
+ const s=R.sec,mu=k=>Math.max(...R.walls.map(w=>w.gov[k].v)),wo=k=>R.walls.find(w=>w.gov[k].v===mu(k)),okS=s.X.ok&&s.Y.ok,fails=R.walls.filter(w=>!w.ok),ties=R.walls.filter(w=>w.gov.T.v>.05),taps=R.walls.filter(w=>w.gov.tap.v>.05);
+ const okD=R.disp.X.u<=1&&R.disp.Y.u<=1,ok=okS&&okD&&!fails.length;
+ $('rsum').innerHTML=`<h2>${ok?(ties.length||taps.length?'Runko kestää, kun vedot ja tapit mitoitetaan':'Tarkistetut ehdot täyttyvät'):'Kaikki ehdot eivät täyty'}</h2>
+ <div class="k"><div><b>${fmt(Math.max(s.X.u,s.Y.u)*100)} %</b><span>stabiliteettiehdon käyttöaste (2. kertaluku)</span></div><div><b>${fmt(Math.max(R.disp.X.u,R.disp.Y.u)*100)} %</b><span>huipun siirtymän käyttöaste, raja H/${fmt(p.mat.dlim)}</span></div>
+ <div><b>${fmt(mu('uC')*100)} %</b><span>puristus, ${esc(wo('uC').name)}</span></div><div><b>${fmt(mu('uV')*100)} %</b><span>leikkaus, ${esc(wo('uV').name)}</span></div>
+ <div><b>${ties.length?fmt(mu('T'))+' kN':'Ei vetoa'}</b><span>${ties.length?`suurin seinän reunan veto, ${esc(wo('T').name)}`:'seinien reunat pysyvät puristettuina'}</span></div><div><b>${taps.length?fmt(mu('tap'))+' kN':'Kitka riittää'}</b><span>${taps.length?`suurin tappivoima, ${esc(wo('tap').name)}`:'vaakasaumoihin ei tarvita tappeja'}</span></div></div>
+ ${fails.length?`<p class="bad">Ylittyy: ${fails.map(w=>esc(w.name)).join(', ')}</p>`:''}
+ ${tbl(['Suunta','X','Y'],[`<tr>${td('Tuulikuorma W<sub>k</sub>, kN',fmt(R.Wk.X),fmt(R.Wk.Y))}</tr>`,`<tr>${td('Vinous θ',...['X','Y'].map(d=>'1/'+fmt(1/R.th[d])))}</tr>`,`<tr>${td('Epäkeskisyys kiertokeskiöstä, m',fmt(R.cx-R.X,2),fmt(R.cy-R.Y,2))}</tr>`,`<tr>${td('Stabiliteetti: F<sub>V,Ed</sub> / raja, MN',...['X','Y'].map(d=>`${fmt(R.FV/1e3,1)} / ${fmt(s[d].lim/1e3)}`))}</tr>`,`<tr>${td('Huipun siirtymä, mm',...['X','Y'].map(d=>`${fmt(R.disp[d].v*1e3,1)} / ${fmt(R.disp[d].lim*1e3)}`))}</tr>`])}
+ <div><h3>Vaakavoiman jakautuminen ja mitoitus seinittäin</h3><p class="mut">Osuudet sisältävät kiertymän vaikutuksen. Valitse rivi, niin näet seinän voimasuureet kerroksittain.</p>${tbl(['Seinä','L m','Osuus F<sub>x</sub> %','Osuus F<sub>y</sub> %','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm','N<sub>Ed</sub> kN','Puristus','Leikkaus','Veto T kN','Tappi kN','Pystysauma kN/krs'],R.walls.map(w=>`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(`<a class="b" href="#voimasuureet" data-w="${w.id}">${esc(w.name)}</a>`,fmt(w.L,2),fmt(w.sX*100,1),fmt(w.sY*100,1),fmt(w.gov.V.v),fmt(w.gov.M.v),fmt(w.gov.N.v),chk(w.gov.uC.v),chk(w.gov.uV.v),fmt(w.gov.T.v),fmt(w.gov.tap.v),w.w.joint>0?fmt(w.gov.vj.v,1):'–')}</tr>`))}</div>`;
+ $('rtab').innerHTML=`<div><h3>Rungon kokonaiskuormat</h3>${tbl(['Yhdistelmä','F<sub>x</sub> kN','F<sub>y</sub> kN','N kN','2. kertaluvun kerroin X / Y'],R.comboSum.map(c=>`<tr>${td(`${esc(c.t)}: ${esc(c.n)}`,fmt(c.Fx),fmt(c.Fy),fmt(c.N),fmt(c.ax,2)+' / '+fmt(c.ay,2))}</tr>`))}</div>`;
+}
+function diagram(rows,k,name,u,peak){                       // porrastettu/viivainen kuvaaja korkeuden suhteen
+ const W=300,H=400,Z=R.H,y=z=>H-26-z/Z*(H-60),vals=rows.map(r=>r[k]),mx=Math.max(...vals,1e-9),x=v=>52+v/mx*(W-120);
+ let d=`M${x(0)} ${y(Z)}`,prevZ=Z;
+ for(const r of [...rows.slice(0,-1)].reverse().concat(rows[rows.length-1])){d+=k==='M'?`L${x(r[k])} ${y(r.z)}`:`L${x(r[k])} ${y(prevZ)}L${x(r[k])} ${y(r.z)}`;prevZ=r.z}
+ return`<figure style="margin:0"><figcaption style="font-weight:600">${name}, ${u}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} kerroksittain, suurin ${fmt(mx)} ${u}"><path d="${d}L${x(0)} ${y(0)}Z" fill="var(--field)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="52" x2="52" y1="${y(Z)}" y2="${y(0)}" stroke="var(--ink)"/>
+ ${rows.map((r,i)=>`<g><title>${esc(r.n)}: ${fmt(r[k],1)} ${u}</title><rect x="0" y="${y(i<rows.length-1?r.z+r.l0:rows[0].z)}" width="${W}" height="${Math.max(12,y(r.z)-y(i<rows.length-1?r.z+r.l0:rows[0].z))}" fill="transparent"/><line x1="48" x2="${W-60}" y1="${y(r.z)}" y2="${y(r.z)}" stroke="var(--line)" stroke-width="1"/>${rows.length<17||i%2===0?`<text x="44" y="${y(r.z)+4}" font-size="12" text-anchor="end">${fmt(r.z,1)}</text>`:''}</g>`).join('')}
+ <text x="${x(rows[rows.length-1][k])+6}" y="${y(0)-6}" font-size="14" font-weight="600">${fmt(rows[rows.length-1][k])}</text><text x="4" y="${y(Z)-12}" font-size="12">korko m</text></svg></figure>`;
+}
+function elev(w,b){                                          // pohjapaine perustuksella
+ const W=640,H=210,mx=Math.max(Math.abs(b.qmax),Math.abs(b.qmin),1e-9),s=70/mx,x0=70,x1=W-70,y=105;
+ const lb=(x,q,a)=>`<text x="${x}" y="${q>=0?y+q*s+18:y+q*s-8}" text-anchor="${a}" font-size="14" font-weight="600">${fmt(q)} kN/m</text>`;
+ const xz=b.x0/w.L*(x1-x0);
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Viivakuorma perustukselle"><rect x="${x0}" y="45" width="${x1-x0}" height="60" fill="var(--soft)" stroke="var(--ink)"/><text x="${W/2}" y="80" text-anchor="middle" font-size="14">${esc(w.name)}, L = ${fmt(w.L,2)} m</text><path d="M${x0} ${y}L${x0} ${y+b.qmin*s}L${x1} ${y+b.qmax*s}L${x1} ${y}Z" fill="var(--field)" stroke="var(--ink)" stroke-width="2"/>${b.x0?`<text x="${x0+xz+8}" y="${y+18}" font-size="13">vetoalue ${fmt(b.x0,2)} m</text>`:''}${lb(x0,b.qmin,'middle')}${lb(x1,b.qmax,'middle')}</svg>`;
+}
+function voima(){
+ const w=wall(),mrt=w.cases,ci=comboI>=0&&comboI<mrt.length?comboI:mrt.reduce((b,c,i)=>c.c.t==='MRT'&&(b<0||c.rows[R.n].V>mrt[b].rows[R.n].V)?i:b,-1),cs=mrt[Math.max(0,ci)],b=cs.rows[R.n],rows=cs.rows;
+ $('voimasuureet').innerHTML=`<div class="row"><label for="selw">Seinä</label><select id="selw">${R.walls.map(x=>`<option value="${x.id}"${x===w?' selected':''}>${esc(x.name)}</option>`).join('')}</select><label for="selc">Yhdistelmä</label><select id="selc"><option value="-1">Suurin leikkausvoima (automaattinen)</option>${mrt.map((c,i)=>`<option value="${i}"${i===comboI?' selected':''}>${esc(c.c.t)}: ${esc(c.c.n)}, ${c.d}-suunta</option>`).join('')}</select></div>
+ <div><h2>${esc(w.name)}</h2><p class="mut" style="margin-top:6px">${esc(cs.c.n)}, vaakakuorma ${cs.d}-suunnassa${cs.as?', epäsymmetrinen tuuli':''}. L = ${fmt(w.L,2)} m, b = ${fmt(w.b*1e3)} mm.</p></div>
+ <div class="dia">${diagram(rows,'N','Normaalivoima N','kN')}${diagram(rows,'V','Leikkausvoima V','kN')}${diagram(rows,'M','Momentti M','kNm')}</div>
+ <div class="hero"><div><h3>Viivakuorma perustukselle</h3>${elev(w,b)}</div><div><h3>Mitoitus, kaikki murtorajatilan yhdistelmät</h3><div class="wrap">${tbl(['Tarkistus','Tulos','Määräävä'],[['Puristus',chk(w.gov.uC.v),'uC'],['Leikkaus',chk(w.gov.uV.v),'uV'],['Kaatuminen M / (N·L/2)',w.gov.K.v<=1?chk(w.gov.K.v):`<span class="bad">${fmt(w.gov.K.v*100)} % ankkuroitava</span>`,'K'],['Reunan veto T',w.gov.T.v>.05?`${fmt(w.gov.T.v)} kN, A<sub>s</sub> ${fmt(w.gov.T.r.As)} mm²`:'ei vetoa','T'],['Vaakasauman tappivoima',w.gov.tap.v>.05?fmt(w.gov.tap.v)+' kN':'kitka riittää','tap'],['Pystysauma',w.w.joint>0?fmt(w.gov.vj.v,1)+' kN/krs':'ei saumaa','vj']].map(([n,v,k])=>`<tr>${td(n,v,(k==='T'&&w.gov.T.v<=.05)||(k==='tap'&&w.gov.tap.v<=.05)||(k==='vj'&&!(w.w.joint>0))?'–':`${esc(w.gov[k].r.n)}, ${esc(w.gov[k].c)}, ${w.gov[k].d}`)}</tr>`))}</div></div></div>
+ <div><h3>Voimasuureet kerroksen alapinnassa</h3>${tbl(['Kerros','Korko m','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m','N<sub>Rd</sub> kN/m','Puristus','τ MPa','f<sub>cvd</sub> MPa','µN kN','Tappi kN','Veto T kN','Pystysauma kN/m'],rows.map((r,i)=>[r,i]).sort((a,b)=>b[0].z-a[0].z).map(([r])=>`<tr>${td(esc(r.n),fmt(r.z,2),fmt(r.N),fmt(r.V,1),fmt(r.M),fmt(r.qmax),fmt(r.qmin),fmt(r.nrd),chk(r.uC),fmt(r.tau,2),fmt(r.fv,2),fmt(r.muN),fmt(r.tap),fmt(r.T),w.w.joint>0?fmt(r.vj,1):'–')}</tr>`))}</div>`;
+}
+const fHead=['Seinä','L m','g<sub>k</sub> kN/m','q<sub>k</sub> kN/m','lumi s<sub>k</sub> kN/m','V<sub>k</sub> kN','M<sub>k</sub> kNm','N<sub>Ed</sub> max kN','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm','q<sub>Ed,max</sub> kN/m','q<sub>Ed,min</sub> kN/m','Ankkurointi T kN','q<sub>Ed,eff</sub> kN/m','e/L KRT'];
+const fRow=w=>{const n=R.n,t=Math.max(0,...w.cases.filter(c=>c.c.t==='MRT').map(c=>c.rows[n].T));return[w.L,w.lG[n],w.lQ[n],w.lS[n],w.kV,w.kM,w.gov.N.v,w.gov.V.v,w.gov.M.v,w.gov.qmax.v,-w.gov.qmin.v,t,w.gov.qef.v,w.kE]};
+function profile(d,wx){
+ const z=R.wz[d].zones,lk=Math.ceil(z.length/6),W=330,H=250,y=v=>H-24-v/R.hb*(H-56),x=v=>46+v/wx*(W-150);
+ let q=`M46 ${y(0)}`;for(const a of z)q+=`L${x(a.w)} ${y(a.a)}L${x(a.w)} ${y(a.y)}`;q+=`L46 ${y(R.hb)}`;
+ return`<figure style="margin:0"><figcaption style="font-weight:600">Tuuli ${d}-suuntaan, kN/m²</figcaption><svg viewBox="0 0 ${W} ${H}" style="max-width:480px" role="img" aria-label="Tuulenpaine korkeuden suhteen, ${d}-suunta"><path d="${q}Z" fill="var(--field)" stroke="var(--ink)" stroke-width="2"/>${[0,...z.filter((_,i)=>(z.length-1-i)%lk===0).map(a=>a.y)].map(v=>`<text x="40" y="${y(v)+4}" font-size="12" text-anchor="end">${fmt(v,1)}</text>`).join('')}${z.filter((_,i)=>i%lk===0||i===z.length-1).map(a=>`<text x="${x(a.w)+8}" y="${y((a.a+a.y)/2)+5}" font-size="14" font-weight="600">${fmt(a.w,2)}</text>`).join('')}<text x="4" y="14" font-size="12">korkeus m</text></svg></figure>`;
+}
+function kuormat(){
+ document.querySelectorAll('[data-sq]').forEach(e=>e.textContent=R.sn?fmt(R.sn.s,2)+' (laskettu)':'–');
+ if($('snowout')&&R.sn)$('snowout').innerHTML=`<p style="margin-top:8px"><b>Katolla s = ${fmt(R.sn.s,2)} kN/m²</b> = µ ${fmt(R.sn.mu,2)} · C<sub>e</sub> ${fmt(R.sn.ce,2)} · s<sub>k</sub> ${fmt(p.snow.sk,2)}</p><p class="mut">Paikkakuntien arvot on luettu <a class="b" href="https://ym.fi/documents/1410903/35099218/decree+NC_SFS-EN+1991-1-3_2016.pdf/55831dea-0a34-472a-4321-2832c705e95d?t=1680593457492">asetuksen 6/16 kartasta</a>. Tarkista rakennuspaikan arvo kartasta, varsinkin käyrien välissä.</p>`;
+ const n=p.wind.mode==='n',wx=Math.max(...['X','Y'].flatMap(d=>R.wz[d].zones.map(z=>z.w)),1e-9);
+ const MN={cf:'voimakerroin',cp:'pintapaineet'};
+ $('windout').innerHTML=!n?'':`<h3>Tuulikuorma korkeuden suhteen</h3>${tbl(['Suunta','λ','c<sub>f</sub>','Voimakertoimella kN','c<sub>pe</sub> paine','c<sub>pe</sub> imu','Korrelaatio','Pintapaineilla kN','Käytetään'],['X','Y'].map(d=>{const w=R.wz[d];return`<tr>${td(d,fmt(w.lam,2),fmt(w.cf,2),fmt(w.Ff),fmt(w.cd,2),'−'+fmt(w.ce,2),fmt(w.cor,2),fmt(w.Fp),`<b>${MN[w.meth]}, ${fmt(w.F)} kN</b>`)}</tr>`}))}<p class="mut" style="margin-top:12px">Kun h ≤ b, koko seinälle käytetään huipun nopeuspainetta. Korkeammassa rakennuksessa paine vaihtelee korkeuden mukaan: pintapaineilla kuvan 7.4 vyöhykkeissä, voimakertoimella enintään 3 m kaistoina. Korkeus mitataan sokkelin yläpinnasta.</p><div class="two" style="margin-bottom:16px">${profile('X',wx)}${profile('Y',wx)}</div>${tbl(['Suunta','Korkeusväli m','q<sub>p</sub> kN/m²','Tuuli w kN/m²'],['X','Y'].flatMap(d=>R.wz[d].zones.map(z=>`<tr>${td(d,fmt(z.a,1)+'–'+fmt(z.y,1),fmt(z.qp,3),fmt(z.w,2))}</tr>`)))}`;
+ const P=R.walls[0].palo;
+ $('seinaout').innerHTML=`<h3>Vähimmäisraudoitus ja seinän paksuus palossa</h3><p class="mut">Pystyteräkset 0,002·A<sub>c</sub> ja vaakateräkset 0,001·A<sub>c</sub>, molemmat pinnat yhteensä. Jos pystyteräksiä on yli 0,004·A<sub>c</sub>, vaakateräksiä tarvitaan 25 % niistä. ${P?`REI ${p.mat.rei} käyttöasteella µ<sub>fi</sub> = 0,7: vähintään ${P.t1} mm (keskiöetäisyys ${P.a1} mm), kun palo vaikuttaa toiselta puolelta, ja ${P.t2} mm (${P.a2} mm), kun molemmilta.`:'Palotarkistus näkyy, kun valitset paloluokan Lähtötiedot-sivulla.'}</p>${tbl(['Seinä','Paksuus mm','Pysty mm²/m','Vaaka mm²/m',...(P?['Palo toiselta puolelta','Palo molemmilta puolilta']:[])],R.walls.map(w=>`<tr>${td(esc(w.name),fmt(w.w.b),fmt(w.Asv),fmt(w.Ash),...(P?[w.palo.ok1,w.palo.ok2].map(o=>o?'riittää':'<span class="bad">ei riitä</span>'):[]))}</tr>`))}`;
+}
+function perus(){
+ const top=[...R.walls].sort((a,b)=>b.gov.qmax.v-a.gov.qmax.v),mx=top[0].gov.qmax.v;
+ $('perustukset').innerHTML=`<div><h2>Suurin viivakuorma ${fmt(mx)} kN/m, ${esc(top[0].name)}</h2><p style="margin-top:10px">Kuormat ovat anturan yläpinnan tasossa. Tuulen suunta voi kääntyä, joten q<sub>Ed,max</sub> ja q<sub>Ed,min</sub> voivat osua kumpaan päähän tahansa. V<sub>k</sub> ja M<sub>k</sub> ovat käyttörajatilan suurimmat arvot, ja niissä on mukana vinous.</p><p>q<sub>Ed,eff</sub> = N/(L − 2M/N) on tasainen viivakuorma teholliselle pituudelle. Murtorajatilan pohjapaine lasketaan suorakaidejakaumalla, joten jaa q<sub>Ed,eff</sub> anturan leveydellä ja lisää anturan paino. q<sub>Ed,max</sub> on seinän kimmoinen reunajännitys, ei pohjapaine. Jos käyttörajatilan e/L on yli 1/6 = 0,167, pohjaan syntyy rako, joka pitää ottaa painumassa huomioon.</p></div>
+ <div>${tbl(fHead,R.walls.map(w=>{const v=fRow(w);return`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(esc(w.name),...v.map((x,i)=>i===10&&x<0?`<span class="bad">${fmt(x)} veto</span>`:i===12&&!Number.isFinite(x)?'<span class="bad">kaatuu, ankkuroi</span>':i===13&&x>1/6?`<span class="bad">${fmt(x,3)}</span>`:fmt(x,i===0?2:i===13?3:i<4?1:0)))}</tr>`}))}</div>
+ <div class="two"><div><h3>Suurin viivakuorma q<sub>Ed,max</sub>, kN/m</h3>${top.map(w=>`<div style="display:grid;grid-template-columns:84px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:14px;margin-bottom:4px"><span>${esc(w.name)}</span><span style="background:var(--bar);height:10px;width:${w.gov.qmax.v/mx*100}%;border-radius:0 4px 4px 0"></span><span style="text-align:right">${fmt(w.gov.qmax.v)}</span></div>`).join('')}</div>
+ <div><h3>Koko rakennus, ominaisarvot</h3>${tbl(['Kuorma','kN'],[['Omapaino G<sub>k</sub>',R.sum.G],['Hyötykuorma Q<sub>k</sub>',R.sum.Q],['Lumi S<sub>k</sub>',R.sum.S],['Tuuli X-suuntaan',R.Wk.X],['Tuuli Y-suuntaan',R.Wk.Y]].map(([a,b])=>`<tr>${td(a,fmt(b))}</tr>`))}<p class="mut" style="margin-top:12px">Seinien kuormitusalat ovat yhteensä ${fmt(R.at)} m² ja kerrosala on ${fmt(p.geo.area)} m². Ero kuuluu pilareille ja muille kantaville rakenteille, tai kuormitusleveydet ovat päällekkäin.</p></div></div>`;
+}
+const bars=A=>{const t=[[2,10],[2,12],[2,16],[3,16],[4,16]].find(([n,f])=>n*Math.PI*f*f/4>=A);return t?`${t[0]} T${t[1]}`:'yli 4 T16'};
+const spanDir=()=>{if(p.slab.span!=='A')return p.slab.span;const S=o=>R.walls.filter(w=>Math.abs(o==='X'?w.c:w.s)>.98).reduce((a,w)=>a+w.trib*w.L,0);return S('X')>=S('Y')?'Y':'X'};
+// merkit: R1 alareuna, R2 yläreuna, R3 vasen, R4 oikea, K1… seinälinjat
+function marks(x){
+ const e=x.edge,R4=[['R1','alareuna',e.X[0]],['R2','yläreuna',e.X[1]],['R3','vasen reuna',e.Y[0]],['R4','oikea reuna',e.Y[1]]].map(([m,w,q])=>({m,w,F:q.F,As:q.As,b:bars(q.As)}));
+ const K=[];R.lines.forEach((g,i)=>{if(g.edge!==null)return;const l=x.line[i];K.push({m:'K'+(K.length+1),g,w:g.w.map(q=>R.walls[q.i].name).join(', '),F:l.F,As:l.As,b:bars(l.As)})});return{R4,K};
+}
+function rebar(x,{R4,K},dir){
+ const g=p.geo,x0=g.x0/1e3,y0=g.y0/1e3,bx=g.bx/1e3,by=g.by/1e3,W=700,s=Math.min((W-190)/bx,820/by),ox=(W-90-bx*s)/2,H=by*s+120,X=v=>ox+(v-x0)*s,Y=v=>66+(y0+by-v)*s,L=X(x0),Rr=X(x0+bx),T=Y(y0+by),B=Y(y0),d=7;
+ const line=(a,b,c,e,col,w,x='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="${col}" stroke-width="${w}" ${x}/>`,txt=(a,b,t,an='middle',x='')=>`<text x="${a}" y="${b}" font-size="14" font-weight="600" text-anchor="${an}" stroke="var(--bg)" stroke-width="4" paint-order="stroke" ${x}>${t}</text>`;
+ let q='';
+ for(let k=1.2;k<(dir==='Y'?bx:by)-.05;k+=1.2)q+=dir==='Y'?line(X(x0+k),T,X(x0+k),B,'var(--line)',1):line(L,Y(y0+k),Rr,Y(y0+k),'var(--line)',1);
+ q+=`<rect x="${L}" y="${T}" width="${Rr-L}" height="${B-T}" fill="none" stroke="var(--mut)"/>`;
+ q+=R.walls.map(w=>`<line x1="${X(w.x1)}" y1="${Y(w.y1)}" x2="${X(w.x2)}" y2="${Y(w.y2)}" stroke="var(--wall)" stroke-width="${Math.max(5,w.b*s)}"><title>${esc(w.name)}</title></line>`).join('');
+ // saumateräkset kantavien seinien yli, k 1200
+ let seam='';for(const w of R.walls){const c=dir==='Y'?w.c:w.s;if(Math.abs(c)<.98||!(w.trib>0))continue;const o=dir==='Y'?x0:y0,a=Math.min(...(dir==='Y'?[w.x1,w.x2]:[w.y1,w.y2])),b=a+w.L,at=dir==='Y'?w.y:w.x,lo=dir==='Y'?y0:x0,hi=lo+(dir==='Y'?by:bx),h=.9;
+  for(let k=1;o+1.2*k<(dir==='Y'?x0+bx:y0+by)-.4;k++){const v=o+1.2*k;if(v<a||v>b)continue;const p1=Math.max(lo+.15,at-h),p2=Math.min(hi-.15,at+h);seam+=dir==='Y'?line(X(v),Y(p1),X(v),Y(p2),'var(--r3)',3,'stroke-linecap="round"'):line(X(p1),Y(v),X(p2),Y(v),'var(--r3)',3,'stroke-linecap="round"')}}
+ q+=`<g><title>S: saumateräkset ${bars(140)} jokaisessa saumassa tuen yli</title>${seam}</g>`;
+ // kokoojateräkset
+ // poikki laattojen: katkoviiva siellä, missä linjalla ei ole tukiseinää
+ const seg=(o,k,wd,c)=>{const cross=(o==='X')===(dir==='Y'),st=o==='X'?x0:y0,ln=o==='X'?bx:by,P=u=>o==='X'?Math.min(Rr-d,Math.max(L+d,X(st+u))):Math.max(T+d,Math.min(B-d,Y(st+u))),l=(a,b,x)=>o==='X'?line(P(a),c,P(b),c,'var(--r2)',wd,x):line(c,P(a),c,P(b),'var(--r2)',wd,x);if(!cross)return l(0,ln,'');let u=0,h='';for(const w of [...k.g.w].sort((a,b)=>a.a-b.a)){if(w.a>u+.05)h+=l(u,w.a,'stroke-dasharray="7 6"');h+=l(w.a,w.b,'');u=Math.max(u,w.b)}return h+(u<ln-.05?l(u,ln,'stroke-dasharray="7 6"'):'')};
+ let lastX=-99,lastY=1e9;for(const k of K){const big=k.b!==bars(140),wd=big?5:3,t=`<title>${k.m}: ${k.b}, ${fmt(k.F)} kN, ${esc(k.w)}</title>`;
+  if(k.g.o==='X'){const y=Y(k.g.at),ty=Math.min(y+5,lastY-17);lastY=ty;q+=`<g>${t}${seg('X',k,wd,y)}${txt(Rr+14,ty,`${k.m}: ${k.b}`,'start')}</g>`}
+  else{const xx=X(k.g.at),tx=Math.max(xx,lastX+42);lastX=tx;q+=`<g>${t}${seg('Y',k,wd,xx)}${txt(tx,T-26,k.m)}${txt(tx,T-10,k.b)}</g>`}}
+ // rengas: kaksi tankoa reunassa
+ const mn=bars(140),ed=(i,a,b,c,e)=>{const k=R4[i],w=k.b!==mn?4:2.5,n=(a===c)?[i===2?1:-1,0]:[0,i===1?1:-1];return`<g><title>${k.m}: ${k.b}, ${fmt(k.F)} kN, ${k.w}</title>${[4,10].map(o=>line(a+n[0]*o,b+n[1]*o,c+n[0]*o,e+n[1]*o,'var(--r1)',w)).join('')}</g>`};
+ q+=ed(0,L+4,B,Rr-4,B)+ed(1,L+4,T,Rr-4,T)+ed(2,L,T+4,L,B-4)+ed(3,Rr,T+4,Rr,B-4);
+ const my=(T+B)/2,rx=L-16,r4y=T+20;
+ q+=txt((L+Rr)/2,B+24,`R1: ${R4[0].b}`)+txt((L+Rr)/2,T-46,`R2: ${R4[1].b}`)+txt(rx,my,`R3: ${R4[2].b}`,'middle',`transform="rotate(-90 ${rx} ${my})"`)+txt(Rr+14,r4y,`R4: ${R4[3].b}`,'start');
+ const ay=B+38;q+=`<g stroke="var(--mut)" stroke-width="2">${dir==='Y'?`<line x1="${Rr+44}" y1="${B-10}" x2="${Rr+44}" y2="${B-60}" marker-end="url(#a2)" marker-start="url(#a2)"/>`:`<line x1="${Rr+18}" y1="${B-10}" x2="${Rr+68}" y2="${B-10}" marker-end="url(#a2)" marker-start="url(#a2)"/>`}</g>`+txt(Rr+44,B+12,'laatan suunta','middle','style="font-weight:400"');
+ return`<svg viewBox="0 0 ${W} ${H-20}" role="img" aria-label="Raudoituskaavio: rengasteräkset reunoilla, kokoojateräkset seinälinjoilla ja saumateräkset tuilla"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${q}</svg>`;
+}
+const DET=(()=>{const slab=(x,w)=>`<rect x="${x}" y="40" width="${w}" height="46" fill="var(--soft)" stroke="var(--ink)"/>`+[50,76].map(y=>`<line x1="${x+6}" x2="${x+w-6}" y1="${y}" y2="${y}" stroke="var(--mut)" stroke-dasharray="6 5"/>`).join(''),dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`,wall=(x,w)=>`<rect x="${x}" y="86" width="${w}" height="54" fill="var(--wall)" stroke="var(--ink)"/><rect x="${x}" y="4" width="${w}" height="32" fill="var(--wall)" stroke="var(--ink)"/>`;
+ return`<div class="two"><figure style="margin:0"><figcaption style="font-weight:600">Reunaliitos, leikkaus</figcaption><svg viewBox="0 0 320 146" style="max-width:440px" role="img" aria-label="Reunaliitos: kaksi rengasterästä laatan pään ja reunan välissä, saumateräs ankkuroituna renkaaseen">${wall(20,56)}${slab(66,230)}${dot(36,52,'var(--r1)')}${dot(36,74,'var(--r1)')}<path d="M180 58H28V80H180" fill="none" stroke="var(--r3)" stroke-width="3"/></svg><p class="mut">Leikkaus laatan pituussuunnassa, katkoviivat ovat ontelon reunat. Siniset ovat rengasteräkset. Vihreä saumateräs kiertää renkaan ja ankkuroituu laatan saumaan.</p></figure>
+ <figure style="margin:0"><figcaption style="font-weight:600">Väliseinäliitos, leikkaus</figcaption><svg viewBox="0 0 320 146" style="max-width:440px" role="img" aria-label="Väliseinäliitos: kaksi kokoojaterästä laattojen päiden välissä ja saumateräs tuen yli">${wall(132,56)}${slab(14,130)}${slab(176,130)}${dot(160,50,'var(--r2)')}${dot(160,76,'var(--r2)')}<path d="M60 63H260" stroke="var(--r3)" stroke-width="3"/></svg><p class="mut">Oranssit ovat kokoojateräkset seinälinjan suunnassa. Vihreä saumateräs kulkee tuen yli.</p></figure></div>`})();
+function vali(){
+ const D=R.dia,mi=D.reduce((a,x,i)=>x.As>D[a].As?i:a,0),i=fl>=0&&fl<D.length?fl:mi,x=D[i],M=marks(x),dir=spanDir(),mn=bars(140),b=D[mi],sw=(c,n)=>`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:22px;height:4px;background:var(--${c})"></span>${n}</span>`;
+ const row=(k,c)=>`<tr>${td(`<span style="display:inline-block;width:10px;height:10px;background:var(--${c});margin-right:6px"></span>${k.m}`,esc(k.w),fmt(k.F),fmt(k.As),`<b>${k.b}</b>`)}</tr>`;
+ $('valipohjat').innerHTML=`<div class="row"><label for="selfl">Taso</label><select id="selfl"><option value="-1">Eniten teräksiä (${esc(b.n)})</option>${D.map((y,k)=>`<option value="${k}"${k===fl?' selected':''}>${esc(y.n)}, katto</option>`).reverse().join('')}</select><label for="slab.span">Laattojen suunta</label>${O('slab.span',[['A',`Automaattinen (${dir})`],['X','X'],['Y','Y']],'Laattojen kantosuunta')}</div>
+ <div><h2>${esc(x.n)}, katto: rengas ${[...new Set(M.R4.map(k=>k.b))].join(' ja ')}</h2><div class="row" style="margin-top:10px;gap:8px 20px;font-size:14px">${sw('r1','R rengasteräkset')}${sw('r2','K kokoojateräkset')}${sw('r3',`S saumateräkset, ${mn} joka sauma`)}</div></div>
+ <div class="hero"><div>${rebar(x,M,dir)}</div><div><h3>Teräsluettelo</h3><div class="wrap">${tbl(['Merkki','Paikka','Voima kN','A<sub>s</sub> mm²','Teräkset'],[...M.R4.map(k=>row(k,'r1')),...M.K.map(k=>row(k,'r2')),`<tr>${td(`<span style="display:inline-block;width:10px;height:10px;background:var(--r3);margin-right:6px"></span>S`,'saumat tukien yli, k 1200','70','140',`<b>${mn}</b>`)}</tr>`],[1])}</div><p class="mut" style="margin-top:12px">Vähimmäismäärä on 70 kN eli ${mn}. Katkoviivan kohdalla laatat jatkuvat linjan yli, joten kokoojateräs vaatii siinä valukaistan tai raudoitetun pintavalun. Paksumpi viiva tarkoittaa, että laskettu voima vaatii enemmän. Laattajako on kaaviossa 1200 mm vasemmasta alanurkasta, ja teräkset on piirretty ilman todellisia pituuksia.</p></div></div>
+ <div><h3>Liitosten periaate</h3>${DET}</div>
+ <div><h3>Laataston ja seinien liitosvoimat</h3><p class="mut">Leikkausvuo, joka siirtyy laatastosta seinälle tällä tasolla. Mitoita liitos tälle voimalle.</p><div class="two">${[0,1].map(h=>{const c=x.con.map((v,k)=>[v,R.walls[k].name]).sort((a,b)=>b[0]-a[0]),mx=Math.max(c[0][0],1e-9),n=Math.ceil(c.length/2);return`<div>${c.slice(h*n,h*n+n).map(([v,w])=>`<div style="display:grid;grid-template-columns:84px minmax(0,1fr) 80px;gap:8px;align-items:center;font-size:14px;margin-bottom:4px"><span>${esc(w)}</span><span style="background:var(--bar);height:10px;width:${v/mx*100}%;border-radius:0 4px 4px 0"></span><span style="text-align:right">${fmt(v,1)} kN/m</span></div>`).join('')}</div>`}).join('')}</div></div>
+ <div><h3>Kaikki tasot</h3>${tbl(['Taso','H<sub>Ed</sub> X kN','H<sub>Ed</sub> Y kN','M<sub>Ed</sub> X kNm','M<sub>Ed</sub> Y kNm','Saumojen leikkausvuo kN/m','Reunan veto T<sub>Ed</sub> kN','R1, R2','R3, R4','Kokoojat enintään'],[...D].reverse().map(y=>{const q=marks(y),u=(...k)=>[...new Set(k.map(z=>q.R4[z].b))].join(' / ');return`<tr>${td(esc(y.n),fmt(y.X.H),fmt(y.Y.H),fmt(y.X.M),fmt(y.Y.M),fmt(Math.max(y.X.v,y.Y.v),1),fmt(y.T),u(0,1),u(2,3),q.K.length?bars(Math.max(...q.K.map(k=>k.As))):'–')}</tr>`}))}</div>
+ <div class="two"><div><h3>Oletukset</h3><ul><li>Laatasto on vaakasuuntainen palkki, jota kuormittavat tuuli ja vinous ja jota seinät tukevat. Reunan veto on T = M/z + |N|/2. Momenttivarsi z on pienempi arvoista 0,8 kertaa levyn syvyys ja 0,6 kertaa momentin nollakohtien väli.</li><li>Kokoojateräs siirtää laataston leikkauksen seinälle siltä osalta linjaa, jossa seinää ei ole. Leikkaus jakautuu tasan koko linjalle.</li><li>Vinous on θ·(N<sub>a</sub>+N<sub>b</sub>)/2 ja ylimmässä tasossa θ·N (EC2 5.2). Kulma lasketaan kerroskorkeudesta.</li><li>Rengas- ja saumateräkset kestävät vähintään 70 kN, kuten Betoniteollisuuden ontelolaattaohjeessa. Kokoojille käytetään samaa vähimmäismäärää. Yli 16 mm tankoja ei käytetä saumoissa.</li></ul></div>
+ <div><h3>Tarkista erikseen</h3><ul><li>Aukot, porraskuilut ja sisäänvedot. Laskennassa levy on ehjä suorakaide.</li><li>Todellinen laattajako sekä terästen pituudet, jatkokset ja ankkurointi.</li><li>Onnettomuustilanteen sidevoimat (Betoninormikortti 23).</li></ul></div></div>`;
+}
+function out(){
+ let bad=null;try{R=Laskenta.calc(p)}catch(e){bad='Laskenta ei onnistunut näillä lähtötiedoilla: '+e.message}
+ $('sub').textContent=[p.info.kohde,p.info.tekija,p.info.pvm].filter(Boolean).join(', ');$('undo').disabled=!hist.length;
+ const errs=bad?[bad]:R.err;$('msgs').innerHTML=errs.map(e=>`<p class="msg">${esc(e)}</p>`).join('')+(bad?'':R.warn.map(e=>`<p class="msg warn">${esc(e)}</p>`).join(''));
+ $('csv').disabled=!!errs.length;
+ if(!errs.length&&!R.comb.some(c=>c.t==='MRT')){errs.push(1)}
+ if(errs.length){$('seinaout').innerHTML=$('windout').innerHTML='';$('plan').innerHTML=plan();$('rtab').innerHTML='';$('rsum').innerHTML='<p>Tulokset näkyvät, kun lähtötiedot on korjattu. Seiniä voi piirtää ja muokata pohjakuvassa jo nyt.</p>';for(const i of['voimasuureet','valipohjat','perustukset'])$(i).innerHTML='<p>Tulokset näkyvät, kun lähtötiedot on korjattu.</p>';return}
+ $('plan').innerHTML=plan();runko();voima();vali();perus();kuormat();
+}
+const all=()=>{if(!p.walls.some(w=>w.id===sel))sel=p.walls[0]?.id;inputs();wedit();out();store()};
+const show=()=>{const was=tab;const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'runko';for(const[t]of TABS)$(t).hidden=t!==tab;document.querySelectorAll('nav a').forEach(a=>a.dataset.t===tab?(a.setAttribute('aria-current','page'),a.scrollIntoView({block:'nearest',inline:'nearest'})):a.removeAttribute('aria-current'));if(tab==='runko'&&was!==tab)PL.innerHTML=plan()};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='uk'){uk=t.value;$('plan').innerHTML=plan();return}if(t.id==='selp'){pick(+t.value);$('selp').focus();return}if(t.id==='selw'){pick(+t.value);$('selw').focus();return}if(t.id==='selfl'){fl=+t.value;out();$('selfl').focus();return}if(t.id==='selc'){comboI=+t.value;out();$('selc').focus();return}
+ const a=t.dataset?.p;if(!a)return;
+ if(/^(wind|snow|mat|slab)\./.test(a)&&t.tagName==='SELECT'){push();set(a,/\.(ce|este|asym|rei)$/.test(a)?+t.value:t.value);if(a==='snow.place'){const v=PAIKAT.find(x=>x[0]===t.value);if(v)p.snow.sk=v[1]}all();$(a)?.focus();return}
+ if('s'in t.dataset){push();const old=get(a);set(a,t.value);if(/^floors\.\d+\.t$/.test(a))inputs();if(/^types\.\d+\.id$/.test(a)){p.walls.forEach(w=>{if(w.type===old)w.type=t.value});inputs()}out();store();sync(t);return}
+ const v=num(t.value),neg=/\.(x0|y0|x1|y1|x2|y2)$/.test(a);if(!Number.isFinite(v)||(!neg&&v<0)||(a==='snow.slope'&&v>90)||(/^wind\.(vb|cscd)$/.test(a)&&v<=0)||(/(gc|fck|fyk|dlim|halk|kfi)$/.test(a)&&v<=0)){t.classList.add('no');say('Arvo ei kelpaa. Edellinen arvo '+String(get(a)).replace('.',',')+' on yhä käytössä.');return}
+ t.classList.remove('no');push();set(a,v);if(a==='snow.sk'&&p.snow.place){p.snow.place='';$('snow.place').value=''}out();store();sync(t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),w=e.target.closest('[data-w]');
+ if(w){pick(+w.dataset.w);if(w.tagName!=='A')location.hash='voimasuureet';return}
+ if(!b)return;const a=b.dataset.a;
+ if(a==='paste'){const r=$('paste').value.split(/\r?\n/).map(l=>l.split(/\t|;/).map(num)).filter(c=>c.length>=6&&[1,2,4,5].every(i=>Number.isFinite(c[i])));if(!r.length)return say('Tekstistä ei löytynyt seiniä. Tarkista sarakejärjestys.');
+  push();const old=p.walls;p.walls=r.map((c,i)=>({id:i+1,name:'Seinä '+(i+1),x1:c[4],y1:c[5],x2:c[1],y2:c[2],b:c[6]>0?c[6]:200,trib:old[i]?.trib??0,type:old[i]?.type??p.types[0]?.id??'',ehja:100,k:1,joint:0}));sel=1;all();return say(r.length+' seinää liitetty. Tarkista kuormitusleveydet.')}
+ push();
+ if(a==='del')p[b.dataset.k].splice(+b.dataset.i,1);
+ if(a==='addfloor'){const l=p.floors[p.floors.length-1]||{h:3000,g:6.6,q:2,t:'Q'};if(l.t==='S'){const u=p.floors[p.floors.length-2]||{h:3000,g:6.6,q:2,t:'Q'};p.floors.splice(p.floors.length-1,0,{...u});p.floors.forEach((f,i)=>{if(/^\d+\. krs$/.test(f.n)||!f.n)f.n=`${i+1}. krs`})}else p.floors.push({...l,n:`${p.floors.length+1}. krs`})}
+ if(a==='addtype')p.types.push({id:'VS'+(p.types.length+1),g:5});if(a==='addother')p.other.push({n:'Ulkoseinä',g:0,jm:0});if(a==='addcombo')p.combos.push({n:'Uusi yhdistelmä',t:'MRT',G:1.15,Q:1.5,S:1.05,W:.9});
+ if(a==='addwall'){const id=Math.max(0,...p.walls.map(w=>w.id))+1;p.walls.push({id,name:'Seinä '+id,x1:p.geo.x0,y1:p.geo.y0+p.geo.by/2,x2:p.geo.x0+5000,y2:p.geo.y0+p.geo.by/2,b:200,trib:0,type:p.types[0]?.id||'',ehja:100,k:1,joint:0});sel=id}
+ if(a==='sample')p=JSON.parse(SAMPLE);if(a==='blank'){p=JSON.parse(SAMPLE);p.info={kohde:'Uusi kohde',tekija:'',pvm:''};p.walls=[];say('Seinät poistettu. Piirrä uudet Runko-sivulla. Kumoa palauttaa edellisen tilan.')}
+ all()});
+const setMode=m=>{mode=m;$('msel').setAttribute('aria-pressed',m==='sel');$('mdraw').setAttribute('aria-pressed',m==='draw');PL.classList.toggle('draw',m==='draw');PL.innerHTML=plan();hint()};
+$('msel').onclick=()=>setMode('sel');$('mdraw').onclick=()=>setMode(mode==='draw'?'sel':'draw');
+const at=e=>{const m=PL.firstElementChild.getScreenCTM(),v=VW;return[((e.clientX-m.e)/m.a-v.ox)/v.s+v.a,(v.H-55-(e.clientY-m.f)/m.d)/v.s+v.c]};
+// tarttuu muiden seinien ja rakennuksen reunojen linjoihin, muuten 50 mm jakoon
+const snap=(d,v,skip)=>{const g=p.geo,c=p.walls.filter(w=>w.id!==skip).flatMap(w=>[w[d+1],w[d+2]]).concat(d==='x'?[g.x0,g.x0+g.bx]:[g.y0,g.y0+g.by]);let b=null;for(const q of c)if(Math.abs(q-v)<9/VW.s&&(b===null||Math.abs(q-v)<Math.abs(b-v)))b=q;return b===null?[Math.round(v/50)*50,0]:[b,1]};
+function step(e){
+ const D=drag,[mx,my]=at(e),w=D.w,g=D.guide=[],S=(d,v)=>{const[q,h]=snap(d,v,w.id);if(h)g.push([d,q]);return q};
+ if(D.k==='move'){const o=D.o,dx=mx-D.m[0],dy=my-D.m[1];for(const[d,q]of[['x',dx],['y',dy]]){const A=snap(d,o[d+1]+q,w.id),B=snap(d,o[d+2]+q,w.id),t=A[1]||!B[1]?A[0]-o[d+1]:B[0]-o[d+2];if(A[1]||B[1])g.push([d,A[1]?A[0]:B[0]]);w[d+1]=o[d+1]+t;w[d+2]=o[d+2]+t}return}
+ const k=D.k,f=3-k,fx=w['x'+f],fy=w['y'+f];
+ if(e.shiftKey){w['x'+k]=S('x',mx);w['y'+k]=S('y',my);return}
+ const ax=D.ax||(Math.abs(mx-fx)>=Math.abs(my-fy)?'x':'y');
+ if(ax==='x'){w['x'+k]=S('x',mx);w['y'+k]=fy}else if(ax==='y'){w['y'+k]=S('y',my);w['x'+k]=fx}
+ else{const l=Math.max(0,Math.round(((mx-fx)*ax[0]+(my-fy)*ax[1])/50)*50);w['x'+k]=Math.round(fx+ax[0]*l);w['y'+k]=Math.round(fy+ax[1]*l)}
+}
+const len=w=>Math.hypot(w.x2-w.x1,w.y2-w.y1);
+const live=()=>{if(!drag)return;drag.raf=0;try{R=Laskenta.calc(p)}catch{R=null}PL.innerHTML=plan();hint()};
+const begin=(e,x)=>{drag={id:e.pointerId,V:VW,sx:e.clientX,sy:e.clientY,before:JSON.stringify(p),guide:[],...x};PL.setPointerCapture(e.pointerId);e.preventDefault()};
+const end=keep=>{const D=drag;if(!D)return;cancelAnimationFrame(D.raf);drag=null;PL.classList.remove('busy');if(!D.on){hint();return}
+ if(keep&&len(D.w)<200){keep=false;say('Seinän pitää olla vähintään 200 mm pitkä.')}
+ if(keep){hist.push(D.before);if(hist.length>60)hist.shift()}else{p=JSON.parse(D.before);sel=D.sel}all();hint()};
+PL.addEventListener('pointerdown',e=>{if(e.button||drag)return;const F=document.activeElement;if(F&&F!==document.body)F.blur();const h=e.target.closest('[data-h]'),g=e.target.closest('[data-pw]');
+ if(mode==='draw')return begin(e,{m:at(e),k:2,sel,neu:1});
+ const w=p.walls.find(q=>q.id===sel);
+ if(h&&w){const k=+h.dataset.h,l=len(w)||1,dx=(w['x'+k]-w['x'+(3-k)])/l,dy=(w['y'+k]-w['y'+(3-k)])/l;return begin(e,{w,k,sel,ax:Math.abs(dy)<.02?'x':Math.abs(dx)<.02?'y':[dx,dy]})}
+ if(!g)return;if(+g.dataset.pw!==sel){pick(+g.dataset.pw);return}
+ begin(e,{w,k:'move',o:{...w},m:at(e),sel})});
+PL.addEventListener('pointermove',e=>{const D=drag;if(!D||e.pointerId!==D.id)return;
+ if(!D.on){if(Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<4)return;D.on=1;PL.classList.add('busy');
+  if(D.neu){const id=Math.max(0,...p.walls.map(w=>w.id))+1,m=p.walls.find(w=>w.id===sel),x=snap('x',D.m[0])[0],y=snap('y',D.m[1])[0];D.w={id,name:'Seinä '+id,x1:x,y1:y,x2:x,y2:y,b:m?.b||200,trib:0,type:m?.type||p.types[0]?.id||'',ehja:100,k:1,joint:0};p.walls.push(D.w);sel=id}}
+ step(e);if(!D.raf)D.raf=requestAnimationFrame(live)});
+PL.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)end(true)});PL.addEventListener('pointercancel',()=>end(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)end(false);else if(mode==='draw')setMode('sel')}});
+hint();
+
+$('undo').onclick=()=>{if(hist.length){p=JSON.parse(hist.pop());all()}};
+let dl=null;const framed=self!==top;if(framed){$('print').hidden=true;$('save').hidden=$('csv').hidden=true;window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('save').hidden=$('csv').hidden=false}}).catch(()=>{})}
+async function give(name,text,type){try{if(dl)await dl.save({filename:name,data:new Blob([text],{type})});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}catch{say('Tiedostoa ei tallennettu.')}}
+const fname=()=>(p.info.kohde||'jaykistys').replace(/[^\p{L}\d]+/gu,'_');
+$('save').onclick=()=>give(fname()+'.json',JSON.stringify(p,null,1),'application/json');
+$('csv').onclick=()=>{const q=s=>{s=String(s);if(/^[=+\-@]/.test(s)&&Number.isNaN(num(s)))s="'"+s;return`"${s.replace(/"/g,'""')}"`},n=v=>Number.isFinite(v)?String(+v.toFixed(3)).replace('.',','):'',pl=s=>s.replace(/<[^>]+>/g,''),L=[];
+ L.push([q('Perustuskuormat')],fHead.map(h=>q(pl(h))),...R.walls.map(w=>[q(w.name),...fRow(w).map(n)]),[],[q('Välipohjat')],['Taso','H X kN','H Y kN','M X kNm','M Y kNm','T kN','As mm²','R1','R2','R3','R4'].map(q),...R.dia.map(x=>[q(x.n),...[x.X.H,x.Y.H,x.X.M,x.Y.M,x.T,x.As].map(n),...marks(x).R4.map(k=>q(k.b))]),[],[q('Seinien voimasuureet')],['Seinä','Yhdistelmä','Suunta','Kerros','Korko m','N kN','V kN','M kNm','qmax kN/m','qmin kN/m','NRd kN/m','tau MPa','fcvd MPa','Tappi kN','Veto T kN','Pystysauma kN/m'].map(q));
+ for(const w of R.walls)for(const c of w.cases)for(const r of c.rows)L.push([q(w.name),q(c.c.t+': '+c.c.n),c.d,q(r.n),...[r.z,r.N,r.V,r.M,r.qmax,r.qmin,r.nrd,r.tau,r.fv,r.tap,r.T,r.vj].map(n)]);
+ give(fname()+'_tulokset.csv','\ufeff'+L.map(l=>l.join(';')).join('\r\n'),'text/csv')};
+$('print').onclick=()=>print();$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const q=migrate(JSON.parse(await f.text()));if(!valid(q))throw 0;push();p=q;sel=p.walls[0]?.id;all();say('Projekti avattu.')}catch{say('Tiedosto ei ole tämän ohjelman projektitiedosto.')}};
+const start=d=>{let s=d&&d.p?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s)migrate(s.p);if(s&&valid(s.p)){p=s.p;sel=s.sel}show();all()};
+window.claude?.hot?.snapshot?.(()=>({p,sel}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>
