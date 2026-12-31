@@ -71,7 +71,7 @@ const Laskenta = (() => {
       return { w, id: w.id, name: w.name, x1, y1, x2, y2, L, b, x: (x1 + x2) / 2, y: (y1 + y2) / 2, c: L ? (x2 - x1) / L : 0, s: L ? (y2 - y1) / L : 0,
         A: b * L, I: b * L ** 3 / 12, g: (type[w.type]?.g || 0) * w.ehja / 100, trib: w.trib / 1e3 };
     });
-    for (const w of walls) if (!(w.L > 0 && w.b > 0 && w.w.k > 0)) err.push(`${w.name}: pituuden, paksuuden ja k*-kertoimen pitää olla suurempia kuin nolla.`);
+    for (const w of walls) if (!(w.L > 0 && w.b > 0 && w.w.k > 0)) err.push(`Seinä ${w.name.replace(/^Seinä /, '')}: pituuden, paksuuden ja k*-kertoimen pitää olla suurempia kuin nolla.`);
     const n = p.floors.length, hp = p.geo.plinth / 1e3, par = p.geo.parapet / 1e3, h = p.floors.map(f => f.h / 1e3);
     if (!n) err.push('Lisää vähintään yksi kerros.');
     if (h.some(x => !(x > 0))) err.push('Jokaisen kerroksen korkeuden pitää olla suurempi kuin nolla.');
@@ -257,7 +257,7 @@ const Laskenta = (() => {
     if (out.length) warn.push(`Rakennuksen ääriviivan ulkopuolella on seiniä: ${out.join(', ')}. Tarkista leveys, syvyys ja origo, koska ne määräävät tuulikuorman ja epäkeskisyyden.`);
     const at = S(w => w.trib * w.L);
     if (at > 1.1 * A) warn.push(`Seinien kuormitusalat ovat yhteensä ${at.toFixed(0)} m², mutta kerrosala on ${A.toFixed(0)} m². Tasokuormia lasketaan seinille liikaa. Se on puristuksen kannalta varmalla puolella, mutta voi peittää vedon ja kaatumisen. Tarkista kuormitusleveydet.`);
-    for (const w of walls) if (w.w.joint >= w.L * 1e3) warn.push(`${w.name}: pystysauma on seinän ulkopuolella, joten sitä ei lasketa.`);
+    for (const w of walls) if (w.w.joint >= w.L * 1e3) warn.push(`Seinä ${w.name.replace(/^Seinä /, '')}: pystysauma on seinän ulkopuolella, joten sitä ei lasketa.`);
     const nMRT = comb.filter(c => c.t === 'MRT').length; if (!nMRT) warn.push('Kuormitusyhdistelmissä ei ole yhtään murtorajatilan yhdistelmää.');
     const comboSum = comb.map(c => ({ n: c.n, t: c.t, Fx: Fh(c, 'X').reduce((a, b) => a + b, 0), Fy: Fh(c, 'Y').reduce((a, b) => a + b, 0), N: NEd(c), ax: amp(c, 'X'), ay: amp(c, 'Y') }));
     return { err, warn, bet, walls, X, Y, cx, cy, J, kxx, kyy, lev, z, H, sum, Wk, th, ah, m, sec, FV, disp, comb, comboSum, secN, sh, at, n, Ic, wz, Wl, sn, hb: sumQt, asym, dia, dU, lines };
