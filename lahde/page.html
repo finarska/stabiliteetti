@@ -256,23 +256,28 @@ const at=e=>{const m=PL.firstElementChild.getScreenCTM(),v=VW;return[((e.clientX
 // Tarttuu vain toisten seinien keskilinjoihin. dir: 'x' = Y-suuntainen seinä (vakio x), 'y' = X-suuntainen, '' = vino.
 const dirOf=w=>{const a=Math.abs(w.x2-w.x1),b=Math.abs(w.y2-w.y1);return a<=.02*b?'x':b<=.02*a?'y':''},OT={x:'y',y:'x'},near=()=>9/VW.s;
 // lähin keskilinja v:n vieressä. Seinän pitää ulottua välille lo–hi (vara pad). Rakennuksen reuna kelpaa, jos sen lähellä ei ole seinää.
-const cl=(d,v,lo,hi,skip,pad=near(),tol=near())=>{const o=OT[d],g=p.geo,W=p.walls.filter(w=>w.id!==skip&&dirOf(w)===d&&len(w)>0),all=W.map(w=>({v:(w[d+1]+w[d+2])/2,b:w.b,a:Math.min(w[o+1],w[o+2]),z:Math.max(w[o+1],w[o+2])})),e=[g[d+'0'],g[d+'0']+g['b'+d]].filter(q=>!all.some(k=>Math.abs(k.v-q)<500)).map(v=>({v,b:0,a:-1e9,z:1e9}));
- let r=null;for(const k of all.filter(k=>k.a-pad<=hi&&k.z+pad>=lo).concat(e)){const t=Math.abs(k.v-v);if(t<tol&&(!r||t<Math.abs(r.v-v)))r=k}return r};
+const cl=(d,v,lo,hi,skip,pad=near(),tol=near(),ok=()=>1)=>{const o=OT[d],g=p.geo,W=p.walls.filter(w=>w.id!==skip&&dirOf(w)===d&&len(w)>0),all=W.map(w=>({v:(w[d+1]+w[d+2])/2,b:w.b,a:Math.min(w[o+1],w[o+2]),z:Math.max(w[o+1],w[o+2])})),e=[g[d+'0'],g[d+'0']+g['b'+d]].filter(q=>!all.some(k=>Math.abs(k.v-q)<500)).map(v=>({v,b:0,a:-1e9,z:1e9}));
+ let r=null;for(const k of all.filter(k=>k.a-pad<=hi&&k.z+pad>=lo&&ok(k)).concat(e)){const t=Math.abs(k.v-v);if(t<tol&&(!r||t<Math.abs(r.v-v)))r=k}return r};
 const r50=v=>Math.round(v/50)*50;
-const snap=(d,v,at,skip)=>{const k=cl(d,v,at,at,skip);return k?[k.v,1]:[r50(v),0]};
+// Pelkkään päätyyn ei tartuta: siirrossa seinän pitää jatkua liitoskohdan molemmin puolin. Poikkeuksena ulkonurkat ja nurkka, jossa seinä oli jo kiinni.
+// Venytyksessä ohitetaan vain seinät, joiden pääty nojaa venytettävän seinän kylkeen.
+const noEnd=(D,a,v)=>{const o=D.o,c=OT[a],g=p.geo;if(!o||dirOf(o)!==c)return()=>1;const v0=o[c+1],lo=Math.min(o[a+1],o[a+2]),hi=Math.max(o[a+1],o[a+2]),thru=(k,x)=>k.a<x-250&&k.z>x+250;
+ return k=>{if(thru(k,v))return 1;const was=k.a<=v0+250&&k.z>=v0-250;if(was&&Math.min(Math.abs(k.v-lo),Math.abs(k.v-hi))<=250)return 1;
+  return D.k==='move'?[g[a+'0'],g[a+'0']+g['b'+a]].some(q=>Math.abs(k.v-q)<500):!(was&&!thru(k,v0)&&k.v>lo&&k.v<hi)}};
+const snap=(d,v,at,skip,ok)=>{const k=cl(d,v,at,at,skip,near(),near(),ok);return k?[k.v,1]:[r50(v),0]};
 const pt2=(x,y,skip)=>{const X=snap('x',x,y,skip),Y=snap('y',y,x,skip);return[X,Y]};
 function step(e){
  const D=drag,[mx,my]=at(e),w=D.w,g=D.guide=[];
  if(D.k==='move'){const o=D.o,q={x:mx-D.m[0],y:my-D.m[1]},c=dirOf(o);
   if(!c){const[A,B]=pt2(o.x1+q.x,o.y1+q.y,w.id);if(A[1])g.push(['x',A[0]]);if(B[1])g.push(['y',B[0]]);w.x1=A[0];w.y1=B[0];w.x2=o.x2+A[0]-o.x1;w.y2=o.y2+B[0]-o.y1;return}
   // ensin seinän oma linja: samalla linjalla oleva naapuriseinä, sitten päät poikittaisiin seiniin
-  const a=OT[c],s1=o[a+1]+q[a],s2=o[a+2]+q[a],[n,line]=[o[c+1]+q[c],cl(c,o[c+1]+q[c],Math.min(s1,s2),Math.max(s1,s2),w.id,3000)],v=line?line.v:r50(n);
+  const a=OT[c],s1=o[a+1]+q[a],s2=o[a+2]+q[a],[n,line]=[o[c+1]+q[c],cl(c,o[c+1]+q[c],Math.min(s1,s2),Math.max(s1,s2),w.id,3000)],v=line?line.v:o[c+1]+r50(q[c]),ok=noEnd(D,a,v);
   if(line)g.push([c,v]);w[c+1]=v;w[c+2]=v+o[c+2]-o[c+1];
-  const E=[1,2].map(k=>{const u=o[a+k]+q[a],l=cl(a,u,v,v,w.id);return{k,u,l,t:l?Math.abs(l.v-u):1e9}}).sort((x,y)=>x.t-y.t),[f,h]=E;
+  const E=[1,2].map(k=>{const u=o[a+k]+q[a],l=cl(a,u,v,v,w.id,near(),near(),ok);return{k,u,l,t:l?Math.abs(l.v-u):1e9}}).sort((x,y)=>x.t-y.t),[f,h]=E;
   const sh=f.l?f.l.v-f.u:r50(f.u)-f.u;w[a+f.k]=f.u+sh;w[a+h.k]=h.u+sh;if(!f.l)return;g.push([a,f.l.v]);
   // toinen pää poikittaisen seinän kohdalla: jatketaan keskilinjalle
-  const m=cl(a,h.u+sh,v,v,w.id);if(m&&m.v!==f.l.v&&Math.abs(m.v-h.u-sh)<=250){w[a+h.k]=m.v;g.push([a,m.v])}return}
- const k=D.k,f=3-k,fx=w['x'+f],fy=w['y'+f],S=(d,v,at)=>{const[q,h]=snap(d,v,at,w.id);if(h)g.push([d,q]);return q};
+  const m=cl(a,h.u+sh,v,v,w.id,near(),near(),ok);if(m&&m.v!==f.l.v&&Math.abs(m.v-h.u-sh)<=250){w[a+h.k]=m.v;g.push([a,m.v])}return}
+ const k=D.k,f=3-k,fx=w['x'+f],fy=w['y'+f],S=(d,v,at)=>{const[q,h]=snap(d,v,at,w.id,e.shiftKey?undefined:noEnd(D,d,at));if(h)g.push([d,q]);return q};
  if(e.shiftKey){const x=S('x',mx,my);w['y'+k]=S('y',my,mx);w['x'+k]=x;return}
  const ax=D.ax||(Math.abs(mx-fx)>=Math.abs(my-fy)?'x':'y');
  if(ax==='x'){w['x'+k]=S('x',mx,fy);w['y'+k]=fy}else if(ax==='y'){w['y'+k]=S('y',my,fx);w['x'+k]=fx}
@@ -287,7 +292,7 @@ const end=keep=>{const D=drag;if(!D)return;cancelAnimationFrame(D.raf);drag=null
 PL.addEventListener('pointerdown',e=>{if(e.button||drag)return;const F=document.activeElement;if(F&&F!==document.body)F.blur();const h=e.target.closest('[data-h]'),g=e.target.closest('[data-pw]');
  if(mode==='draw')return begin(e,{m:at(e),k:2,sel,neu:1});
  const w=p.walls.find(q=>q.id===sel);
- if(h&&w){const k=+h.dataset.h,l=len(w)||1,dx=(w['x'+k]-w['x'+(3-k)])/l,dy=(w['y'+k]-w['y'+(3-k)])/l;return begin(e,{w,k,sel,ax:Math.abs(dy)<.02?'x':Math.abs(dx)<.02?'y':[dx,dy]})}
+ if(h&&w){const k=+h.dataset.h,l=len(w)||1,dx=(w['x'+k]-w['x'+(3-k)])/l,dy=(w['y'+k]-w['y'+(3-k)])/l;return begin(e,{w,k,o:{...w},sel,ax:Math.abs(dy)<.02?'x':Math.abs(dx)<.02?'y':[dx,dy]})}
  if(!g)return;if(+g.dataset.pw!==sel){pick(+g.dataset.pw);return}
  begin(e,{w,k:'move',o:{...w},m:at(e),sel})});
 PL.addEventListener('pointermove',e=>{const D=drag;if(!D||e.pointerId!==D.id)return;
