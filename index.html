@@ -52,7 +52,7 @@ a.b{color:var(--ink);font-weight:600}li{margin-bottom:6px;max-width:80ch}ul{padd
 <div class="tools"><button id="undo">Kumoa</button><button id="open">Avaa projekti</button><button id="save">Tallenna projekti</button><button id="csv">Vie tulokset (CSV)</button><button id="print">Tulosta</button><input type="file" id="file" accept=".json" hidden></div></header>
 <nav id="nav"></nav>
 <main><div id="msgs" role="status"></div>
-<section id="runko"><div class="hero"><div class="card"><div class="row np" style="justify-content:space-between"><div class="row"><button id="msel" aria-pressed="true">Valitse ja venytä</button><button id="mdraw" aria-pressed="false">Piirrä seinä</button></div><label class="row"><span class="mut">Väritys</span><select id="uk"><option value="max">Puristus tai leikkaus</option><option value="uC">Puristus</option><option value="uV">Leikkaus</option><option value="K">Kaatuminen</option></select></label></div><p class="mut np" id="pinfo"></p><div id="plan"></div><div id="scale" class="scale"></div><div id="wedit" class="np"></div></div><div id="rsum" style="display:grid;gap:16px"></div></div><div id="rtab" style="display:grid;gap:22px"></div></section><section id="lahtotiedot" hidden></section><section id="seinat" hidden></section><section id="voimasuureet" hidden></section><section id="valipohjat" hidden></section><section id="perustukset" hidden></section>
+<section id="runko"><div class="hero"><div class="card"><div class="row np" style="justify-content:space-between"><div class="row"><button id="msel" aria-pressed="true">Valitse ja venytä</button><button id="mdraw" aria-pressed="false">Piirrä seinä</button></div><label class="row"><span class="mut">Väritys</span><select id="uk"><option value="max">Puristus tai leikkaus</option><option value="uC">Puristus</option><option value="uV">Leikkaus</option><option value="K">Kaatuminen</option></select></label></div><div id="plan" style="margin-top:8px"></div><div id="scale" class="scale"></div><p class="mut np" id="pinfo"></p><div id="wedit" class="np"></div></div><div id="rsum" style="display:grid;gap:16px"></div></div><div id="rtab" style="display:grid;gap:22px"></div></section><section id="lahtotiedot" hidden></section><section id="seinat" hidden></section><section id="voimasuureet" hidden></section><section id="valipohjat" hidden></section><section id="perustukset" hidden></section>
 <section id="perusteet" hidden><div><h2>Laskentaperusteet ja rajaukset</h2></div><div class="two"><div><h3>Menetelmä</h3><ul>
 <li>Välipohjat ovat jäykkiä levyjä. Seinät ovat perustuksesta jäykästi tuettuja ulokkeita, jotka jäykistävät vain omassa suunnassaan. Seinän jäykkyys on k = k* · E / (H³/3I + 2(1+ν) · 1,2 · H/A), ν = 0,2.</li>
 <li>Kiertokeskiö ja seinävoimat ratkaistaan levyn siirtymistä ja kiertymästä. Tuuli lasketaan erikseen X- ja Y-suunnassa. Seinälle valitaan epäedullisempi, etumerkki voi olla kumpi tahansa.</li>
@@ -413,7 +413,7 @@ function plan(){
  <rect x="${X(g.x0)}" y="${Y(g.y0+g.by)}" width="${g.bx*s}" height="${g.by*s}" fill="none" stroke="var(--mut)" stroke-dasharray="6 5"/>${gd}${ws}${lb}${c1}${hs}</svg>`;
 }
 const wtxt=w=>`${w.name}: L = ${fmt(Math.hypot(w.x2-w.x1,w.y2-w.y1)/1e3,2)} m, (${fmt(w.x1)}; ${fmt(w.y1)}) – (${fmt(w.x2)}; ${fmt(w.y2)}) mm`;
-const hint=()=>{$('pinfo').textContent=drag?.w?wtxt(drag.w):mode==='draw'?'Vedä uusi seinä alkupisteestä loppupisteeseen. Vaihto-näppäin sallii vinon seinän, Esc lopettaa.':'Valitse seinä. Venytä sitä päiden palloista tai siirrä vetämällä keskeltä.'};
+const hint=()=>{$('pinfo').textContent=drag?.w?wtxt(drag.w):mode==='draw'?'Vedä uusi seinä alkupisteestä loppupisteeseen. Vaihto-näppäin sallii vinon seinän, Esc lopettaa.':'Valitse seinä. Venytä sitä päiden palloista tai siirrä vetämällä keskeltä. Päät liittyvät toisten seinien keskilinjoihin.'};
 function wedit(){
  const i=p.walls.findIndex(w=>w.id===sel);if(i<0){$('wedit').innerHTML='';return}
  const w=p.walls[i],ty=p.types.map(t=>[t.id,t.id]),L=(n,h)=>`<label>${n}${h}</label>`,q=k=>I(`walls.${i}.${k}`,w.name+' '+k).replace(/ id="[^"]*"/,'');
@@ -560,16 +560,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),w=e.t
 const setMode=m=>{mode=m;$('msel').setAttribute('aria-pressed',m==='sel');$('mdraw').setAttribute('aria-pressed',m==='draw');PL.classList.toggle('draw',m==='draw');PL.innerHTML=plan();hint()};
 $('msel').onclick=()=>setMode('sel');$('mdraw').onclick=()=>setMode(mode==='draw'?'sel':'draw');
 const at=e=>{const m=PL.firstElementChild.getScreenCTM(),v=VW;return[((e.clientX-m.e)/m.a-v.ox)/v.s+v.a,(v.H-55-(e.clientY-m.f)/m.d)/v.s+v.c]};
-// tarttuu muiden seinien ja rakennuksen reunojen linjoihin, muuten 50 mm jakoon
-const snap=(d,v,skip)=>{const g=p.geo,c=p.walls.filter(w=>w.id!==skip).flatMap(w=>[w[d+1],w[d+2]]).concat(d==='x'?[g.x0,g.x0+g.bx]:[g.y0,g.y0+g.by]);let b=null;for(const q of c)if(Math.abs(q-v)<9/VW.s&&(b===null||Math.abs(q-v)<Math.abs(b-v)))b=q;return b===null?[Math.round(v/50)*50,0]:[b,1]};
+// Tarttuu vain toisten seinien keskilinjoihin. dir: 'x' = Y-suuntainen seinä (vakio x), 'y' = X-suuntainen, '' = vino.
+const dirOf=w=>{const a=Math.abs(w.x2-w.x1),b=Math.abs(w.y2-w.y1);return a<=.02*b?'x':b<=.02*a?'y':''},OT={x:'y',y:'x'},near=()=>9/VW.s;
+// lähin keskilinja v:n vieressä. Seinän pitää ulottua välille lo–hi (vara pad). Rakennuksen reuna kelpaa, jos sen lähellä ei ole seinää.
+const cl=(d,v,lo,hi,skip,pad=near(),tol=near())=>{const o=OT[d],g=p.geo,W=p.walls.filter(w=>w.id!==skip&&dirOf(w)===d&&len(w)>0),all=W.map(w=>({v:(w[d+1]+w[d+2])/2,b:w.b,a:Math.min(w[o+1],w[o+2]),z:Math.max(w[o+1],w[o+2])})),e=[g[d+'0'],g[d+'0']+g['b'+d]].filter(q=>!all.some(k=>Math.abs(k.v-q)<500)).map(v=>({v,b:0,a:-1e9,z:1e9}));
+ let r=null;for(const k of all.filter(k=>k.a-pad<=hi&&k.z+pad>=lo).concat(e)){const t=Math.abs(k.v-v);if(t<tol&&(!r||t<Math.abs(r.v-v)))r=k}return r};
+const r50=v=>Math.round(v/50)*50;
+const snap=(d,v,at,skip)=>{const k=cl(d,v,at,at,skip);return k?[k.v,1]:[r50(v),0]};
+const pt2=(x,y,skip)=>{const X=snap('x',x,y,skip),Y=snap('y',y,x,skip);return[X,Y]};
 function step(e){
- const D=drag,[mx,my]=at(e),w=D.w,g=D.guide=[],S=(d,v)=>{const[q,h]=snap(d,v,w.id);if(h)g.push([d,q]);return q};
- if(D.k==='move'){const o=D.o,dx=mx-D.m[0],dy=my-D.m[1];for(const[d,q]of[['x',dx],['y',dy]]){const A=snap(d,o[d+1]+q,w.id),B=snap(d,o[d+2]+q,w.id),t=A[1]||!B[1]?A[0]-o[d+1]:B[0]-o[d+2];if(A[1]||B[1])g.push([d,A[1]?A[0]:B[0]]);w[d+1]=o[d+1]+t;w[d+2]=o[d+2]+t}return}
- const k=D.k,f=3-k,fx=w['x'+f],fy=w['y'+f];
- if(e.shiftKey){w['x'+k]=S('x',mx);w['y'+k]=S('y',my);return}
+ const D=drag,[mx,my]=at(e),w=D.w,g=D.guide=[];
+ if(D.k==='move'){const o=D.o,q={x:mx-D.m[0],y:my-D.m[1]},c=dirOf(o);
+  if(!c){const[A,B]=pt2(o.x1+q.x,o.y1+q.y,w.id);if(A[1])g.push(['x',A[0]]);if(B[1])g.push(['y',B[0]]);w.x1=A[0];w.y1=B[0];w.x2=o.x2+A[0]-o.x1;w.y2=o.y2+B[0]-o.y1;return}
+  // ensin seinän oma linja: samalla linjalla oleva naapuriseinä, sitten päät poikittaisiin seiniin
+  const a=OT[c],s1=o[a+1]+q[a],s2=o[a+2]+q[a],[n,line]=[o[c+1]+q[c],cl(c,o[c+1]+q[c],Math.min(s1,s2),Math.max(s1,s2),w.id,3000)],v=line?line.v:r50(n);
+  if(line)g.push([c,v]);w[c+1]=v;w[c+2]=v+o[c+2]-o[c+1];
+  const E=[1,2].map(k=>{const u=o[a+k]+q[a],l=cl(a,u,v,v,w.id);return{k,u,l,t:l?Math.abs(l.v-u):1e9}}).sort((x,y)=>x.t-y.t),[f,h]=E;
+  const sh=f.l?f.l.v-f.u:r50(f.u)-f.u;w[a+f.k]=f.u+sh;w[a+h.k]=h.u+sh;if(!f.l)return;g.push([a,f.l.v]);
+  // toinen pää poikittaisen seinän kohdalla: jatketaan keskilinjalle
+  const m=cl(a,h.u+sh,v,v,w.id);if(m&&m.v!==f.l.v&&Math.abs(m.v-h.u-sh)<=250){w[a+h.k]=m.v;g.push([a,m.v])}return}
+ const k=D.k,f=3-k,fx=w['x'+f],fy=w['y'+f],S=(d,v,at)=>{const[q,h]=snap(d,v,at,w.id);if(h)g.push([d,q]);return q};
+ if(e.shiftKey){const x=S('x',mx,my);w['y'+k]=S('y',my,mx);w['x'+k]=x;return}
  const ax=D.ax||(Math.abs(mx-fx)>=Math.abs(my-fy)?'x':'y');
- if(ax==='x'){w['x'+k]=S('x',mx);w['y'+k]=fy}else if(ax==='y'){w['y'+k]=S('y',my);w['x'+k]=fx}
- else{const l=Math.max(0,Math.round(((mx-fx)*ax[0]+(my-fy)*ax[1])/50)*50);w['x'+k]=Math.round(fx+ax[0]*l);w['y'+k]=Math.round(fy+ax[1]*l)}
+ if(ax==='x'){w['x'+k]=S('x',mx,fy);w['y'+k]=fy}else if(ax==='y'){w['y'+k]=S('y',my,fx);w['x'+k]=fx}
+ else{const l=Math.max(0,r50((mx-fx)*ax[0]+(my-fy)*ax[1]));w['x'+k]=Math.round(fx+ax[0]*l);w['y'+k]=Math.round(fy+ax[1]*l)}
 }
 const len=w=>Math.hypot(w.x2-w.x1,w.y2-w.y1);
 const live=()=>{if(!drag)return;drag.raf=0;try{R=Laskenta.calc(p)}catch{R=null}PL.innerHTML=plan();hint()};
@@ -585,7 +599,7 @@ PL.addEventListener('pointerdown',e=>{if(e.button||drag)return;const F=document.
  begin(e,{w,k:'move',o:{...w},m:at(e),sel})});
 PL.addEventListener('pointermove',e=>{const D=drag;if(!D||e.pointerId!==D.id)return;
  if(!D.on){if(Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<4)return;D.on=1;PL.classList.add('busy');
-  if(D.neu){const id=Math.max(0,...p.walls.map(w=>w.id))+1,m=p.walls.find(w=>w.id===sel),x=snap('x',D.m[0])[0],y=snap('y',D.m[1])[0];D.w={id,name:'Seinä '+id,x1:x,y1:y,x2:x,y2:y,b:m?.b||200,trib:0,type:m?.type||p.types[0]?.id||'',ehja:100,k:1,joint:0};p.walls.push(D.w);sel=id}}
+  if(D.neu){const id=Math.max(0,...p.walls.map(w=>w.id))+1,m=p.walls.find(w=>w.id===sel),[[x],[y]]=pt2(D.m[0],D.m[1]);D.w={id,name:'Seinä '+id,x1:x,y1:y,x2:x,y2:y,b:m?.b||200,trib:0,type:m?.type||p.types[0]?.id||'',ehja:100,k:1,joint:0};p.walls.push(D.w);sel=id}}
  step(e);if(!D.raf)D.raf=requestAnimationFrame(live)});
 PL.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)end(true)});PL.addEventListener('pointercancel',()=>end(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)end(false);else if(mode==='draw')setMode('sel')}});
