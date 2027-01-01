@@ -188,5 +188,5 @@ $('malli').addEventListener('click',e=>{const tr=e.target.closest('[data-m3r]');
  if(t.id==='m3png'&&gl)shot(Math.max(900,W),Math.max(900,W)*Math.min(1.3,H/W)).toBlob(b=>give(fname()+'_3D.png',b,'image/png'))});
 $('malli').addEventListener('change',e=>{const k=e.target.dataset.m3s;if(!k)return;s[k]=k==='combo'||k==='top'?+e.target.value:e.target.value;if(k==='combo'&&env()){s.react=1;fitted=''}save();panel();G=null;if(k==='top')fitted='';req();document.querySelector(`[data-m3s="${k}"]`)?.focus({preventScroll:true})});
 addEventListener('beforeprint',()=>{panel();if(gl)try{$('m3p').src=shot(1000,720).toDataURL('image/png')}catch{}});
-return{upd,refit:()=>{fitted=''}};
+return{upd,refit:()=>{fitted=''},kuva:(w,h)=>{if(!gl)return'';const o={...s},f=fitted;Object.assign(s,{wind:0,hor:0,vert:0,react:0,def:0,cen:0,top:0,dim:1,lab:1,slab:1,ghost:0,shell:0});fitted='';const c0={...cam};Object.assign(cam,{az:.62,el:.42,o:0});let u='';try{u=shot(w,h).toDataURL('image/png')}catch{}Object.assign(s,o);Object.assign(cam,c0);fitted=f;return u}};
 })();

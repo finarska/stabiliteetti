@@ -11,6 +11,8 @@ Teräsbetonisen kerrostalon rungon stabiliteetti, jäykistävien seinien voimasu
 |---|---|
 | `kehys.js` | aukollisten ja kerroksittain vaihtuvien seinien kehälaskenta |
 | `engine.js` | laskenta |
+| `mitoitus.js` | anturat, seinien raudoitus ja onnettomuustilanteen siteet |
+| `lisat.js` | raudoitus-, antura-, onnettomuus-, vertailu- ja raporttisivut |
 | `page.html` | käyttöliittymä |
 | `malli3d.js` | 3D-malli (WebGL ilman kirjastoja) |
 | `tyyli.css` | ulkoasu, sama teema kuin eraste.fi:ssä |
