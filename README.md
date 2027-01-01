@@ -11,6 +11,7 @@ Teräsbetonisen kerrostalon rungon stabiliteetti, jäykistävien seinien voimasu
 |---|---|
 | `engine.js` | laskenta |
 | `page.html` | käyttöliittymä |
+| `malli3d.js` | 3D-malli (WebGL ilman kirjastoja) |
 | `tyyli.css` | ulkoasu, sama teema kuin eraste.fi:ssä |
 | `sample.json` | esimerkkikohde |
 

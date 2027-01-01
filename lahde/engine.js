@@ -172,6 +172,7 @@ const Laskenta = (() => {
       for (const c of comb) for (const d of ['X', 'Y']) {
         // määräävä paikka kuormalle: suurin momentti seinän alapäässä
         let F = null, best = -1, as = false; sets(c, d).forEach((s, k) => { const f = s(wi), v = Math.abs(f.reduce((a, x, j) => a + x * z[j], 0)); if (v > best * (1 + 1e-9)) { best = v; F = f; as = k >= 2; } });
+        const sg = Math.sign(F.reduce((a, x, j) => a + x * z[j], 0)) || 1;   // voiman suunta seinän alusta loppuun, kun tuuli on + suuntaan
         F = F.map(Math.abs);
         const rows = secN.map((s, si) => {
           const q = c.G * w.lG[si] + c.Q * w.lQ[si] + c.S * w.lS[si], N = q * w.L; let V = 0, M = 0;
@@ -184,7 +185,7 @@ const Laskenta = (() => {
           if (xj > 0 && xj < w.L) vj = V * (xj * w.b * (w.L - xj) / 2) / w.I;
           return { ...s, q, N, V, M, e: N > 0 ? M / N : Infinity, qmax, qmin, x0, T, Lef: N > 0 ? Math.max(0, w.L - 2 * M / N) : 0, qef: N > 0 && 2 * M / N < w.L ? N / (w.L - 2 * M / N) : Infinity, sc, tau, fv, uV: fv ? tau / fv : 9.99, nrd, uC: nrd ? qmax / nrd : 9.99, tap: Math.max(0, V - muN), muN, vj, As: T / (p.mat.fyk / 1.15) * 1e3, uK: N > 0 ? M / (N * w.L / 2) : 9.99 };
         });
-        w.cases.push({ c, d, rows, as });
+        w.cases.push({ c, d, rows, as, sg });
       }
       const mrt = w.cases.filter(x => x.c.t === 'MRT'), pick = f => { let b = null; for (const x of mrt) for (const r of x.rows) if (!b || f(r) > b.v) b = { v: f(r), c: x.c.n, d: x.d, r }; return b; };
       const base = f => { let b = null; for (const x of mrt) { const r = x.rows[n]; if (!b || f(r) > b.v) b = { v: f(r), c: x.c.n, d: x.d, r }; } return b; };
