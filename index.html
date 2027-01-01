@@ -924,7 +924,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)end(false);else if(m
 hint();
 
 $('undo').onclick=()=>{if(hist.length){p=JSON.parse(hist.pop());all()}};
-let dl=null;const framed=self!==top;if(framed){$('print').hidden=true;$('save').hidden=$('csv').hidden=$('m3png').hidden=true;window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('save').hidden=$('csv').hidden=$('m3png').hidden=false}}).catch(()=>{})}
+let dl=null;const framed=self!==top;if(framed){$('print').hidden=$('rapp').hidden=true;$('save').hidden=$('csv').hidden=$('m3png').hidden=true;window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('save').hidden=$('csv').hidden=$('m3png').hidden=false}}).catch(()=>{})}
 async function give(name,text,type){try{if(dl)await dl.save({filename:name,data:new Blob([text],{type})});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}catch{say('Tiedostoa ei tallennettu.')}}
 const fname=()=>(p.info.kohde||'jaykistys').replace(/[^\p{L}\d]+/gu,'_');
 $('save').onclick=()=>give(fname()+'.json',JSON.stringify({...p,vaihtoehdot:VE},null,1),'application/json');
