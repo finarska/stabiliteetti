@@ -1,4 +1,4 @@
-const fs=require('fs');const L=new Function(fs.readFileSync(process.argv[2]||'engine.js','utf8')+';return Laskenta')();
+const fs=require('fs');const L=new Function(fs.readFileSync('kehys.js','utf8')+fs.readFileSync(process.argv[2]||'engine.js','utf8')+';return Laskenta')();
 const P=()=>(q=>{q.wind.mode='k';q.snow.mode='k';return q})(JSON.parse(fs.readFileSync('sample.json')));let bad=0;
 const eq=(n,a,b,t=1e-3)=>{const ok=Math.abs(a-b)<=t*Math.max(1,Math.abs(b));if(!ok)bad++;console.log(ok?'ok ':'BAD',n,+a.toFixed(4),+b.toFixed(4))};
 let r=L.calc(P());if(r.err.length)console.log(r.err);
@@ -68,3 +68,16 @@ console.log('VIRHEITÄ YHT.',bad);
  const q=(id,x1,y1,x2,y2)=>({id,name:''+id,x1,y1,x2,y2,b:200,trib:0,type:'VS1',ehja:100,k:1,joint:0});p.walls=[q(1,2000,0,8000,0),q(2,8000,10000,2000,10000),q(3,0,2000,0,8000),q(4,10000,2000,10000,8000)];
  const s=L.calc(p);eq('kokooja u',s.lines[0].u.X,.5*.2,1e-6);eq('linjat',s.lines.length,4);eq('reunat',s.lines.filter(g=>g.edge!==null).length,4);eq('reunan K',s.dia[0].edge.X[1].K,s.dia[0].X.H*.1,1e-6);
  const r=L.calc(JSON.parse(fs.readFileSync('sample.json')));console.log(r.lines.map((g,k)=>g.o+g.at.toFixed(2)+' e'+g.edge+' F'+r.dia[0].line[k].F.toFixed(0)).join(' | '),JSON.stringify(r.dia[0].edge),r.dia[0].As);console.log('VIRHEITÄ KAIKKI',bad)}
+{ // aukot, kerroksittain vaihtuvat seinät ja maanpaine: tasapaino ja rajatapaukset
+ const P=()=>JSON.parse(fs.readFileSync('sample.json')),SV=r=>r.comb.slice(0,5).flatMap((c,i)=>['X','Y'].map(d=>{let v=0;r.walls.forEach(w=>{const q=w.cases.find(x=>x.c===c&&x.d===d&&!x.as);if(q&&w.f0===1)v+=q.sg*q.rows.at(-1).V*(d==='X'?w.c:w.s)});return[r.comboSum[i]['F'+d.toLowerCase()],v,r.walls.every(w=>!w.cases.find(x=>x.c===c&&x.d===d).as)]}));
+ const tasa=(n,r)=>{eq(n+' virheet',r.err.length,0);for(const[F,v,ok]of SV(r))if(ok)eq(n+' ΣV',v,F,.005)};
+ let p=P();p.wind.asym=0;const a=L.calc(p);tasa('perus',a);p.mat.dist=1;tasa('kerroksittain',L.calc(p));
+ p=P();p.wind.asym=0;p.walls[0].op=[{x:7900,w:1000,h:2100,s:0,f0:1,f1:0},{x:3000,w:1500,h:1400,s:800,f0:2,f1:0}];let r=L.calc(p);tasa('aukko',r);eq('aukko pienentää k',+(r.walls[0].kr<1&&r.walls[0].kr>.3),1);
+ for(const c of r.walls[0].cases.slice(0,4))for(const x of c.rows)if(x.p.length)eq('pielten N',x.p.reduce((s,q)=>s+q.N,0),x.N,1e-6);
+ p.mat.dist=1;tasa('aukko kerroksittain',L.calc(p));p.mat.dist=0;p.walls[1].f1=4;p.walls[2].f0=3;r=L.calc(p);tasa('vaihtuva',r);eq('siirto',r.siirrot.length,1);
+ p=P();p.walls[0].op=[{x:0,w:10,h:1,s:0,f0:1,f1:0}];eq('mitätön aukko',L.calc(p).walls[0].k,a.walls[0].k,.01);
+ // sama seinä kahtena päällekkäisenä osana = yksi seinä
+ p=P();p.wind.asym=0;p.mat.dist=1;const q0=L.calc(p),w=p.walls[0];p.walls.push({...w,id:99,f0:4});w.f1=3;r=L.calc(p);eq('jaettu seinä M',r.walls[0].kM,q0.walls[0].kM,1e-6);eq('jaettu seinä V',r.walls.at(-1).cases[0].rows[4].V,q0.walls[0].cases[0].rows[4].V,1e-6);
+ // maanpaine käsin: 1 krs, K0 0,5, γ 18, q 10, syvyys = z[1]
+ p=P();p.wind.asym=0;p.soil={nb:1,gam:18,K0:.5,q:10,gw:0,x0:1,x1:0,y0:1,y1:1};r=L.calc(p);const d=r.z[1];eq('maanpaine',r.soil.Ep.reduce((a,b)=>a+b,0)+.5*(18*(d/2-1/6)+5),.5*(18*d*d/2+10*d),.002);tasa('maanpaine',r);
+ p=P();p.slab={span:'X',auto:1};r=L.calc(p);eq('leveydet X',+(Math.abs(r.at/p.geo.area-1)<.05),1);console.log('VIRHEITÄ KAIKKI',bad)}

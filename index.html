@@ -39,7 +39,7 @@ a.b{color:var(--ink);font-weight:600}li{margin-bottom:6px;max-width:80ch}ul{padd
 #plan svg{max-height:max(420px,calc(100vh - 330px));user-select:none;-webkit-user-select:none}#plan.draw svg{cursor:crosshair;touch-action:none}#plan [data-pw]{cursor:pointer}#plan .sel{cursor:move;touch-action:none}#plan [data-h]{cursor:grab;touch-action:none}#plan.draw [data-pw],#plan.draw [data-h]{cursor:crosshair}#plan.busy svg,#plan.busy *{cursor:grabbing!important}
 .scale{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mut)}.scale i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:5px}
 .we{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px 10px;margin-top:8px}.we label{font-size:13px;color:var(--mut)}.we input,.we select{font-size:14px}
-#runko .hero{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}#rsum td,#rsum th{padding-inline:5px}
+#wedit td,#wedit th{padding-inline:3px}#wedit td input,#wedit td select{min-width:58px;padding-inline:5px}#runko .hero{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}#rsum td,#rsum th{padding-inline:5px}
 #voimasuureet,#valipohjat{gap:16px}#voimasuureet table,#valipohjat table{font-size:12.5px}#voimasuureet td,#valipohjat td{padding-block:3px}.rb svg{max-height:max(480px,calc(100vh - 250px))}.dia figure{font-size:13px}.dia{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 #m3w{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#151b1f;height:clamp(340px,calc(100vh - 330px),860px)}#m3c,#m3o{position:absolute;inset:0;width:100%;height:100%;display:block}#m3o{touch-action:none;cursor:grab}#m3o:active{cursor:grabbing}#m3v{position:absolute;left:8px;bottom:8px;gap:4px}#m3v button{background:#1d2529e6;padding:0 10px}#m3p{display:none}#m3s{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#malli .hero{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#m3l{margin-top:6px}button.lk{border:0;background:none;padding:0;min-height:0;color:inherit;font:inherit;text-align:left}tr[data-m3r]{cursor:pointer}#m3t table{font-size:12.5px}#m3l:empty{display:none}#m3card:fullscreen{overflow:auto;border-radius:0}#m3card:fullscreen #m3w{height:calc(100vh - 230px)}#m3i td:first-child{white-space:normal}#m3i>div:not(#m3t) thead{display:none}
 #pinfo{min-height:1.5em;margin:6px 0;max-width:none}
@@ -55,13 +55,17 @@ a.b{color:var(--ink);font-weight:600}li{margin-bottom:6px;max-width:80ch}ul{padd
 <div class="tools"><button id="undo">Kumoa</button><button id="open">Avaa projekti</button><button id="save">Tallenna projekti</button><button id="csv">Vie tulokset (CSV)</button><button id="print">Tulosta</button><input type="file" id="file" accept=".json" hidden></div></header>
 <nav id="nav"></nav>
 <main><div id="msgs" role="status"></div>
-<section id="runko"><div class="hero"><div class="card"><div class="row np" style="justify-content:space-between"><div class="row"><button id="msel" aria-pressed="true">Valitse ja venytä</button><button id="mdraw" aria-pressed="false">Piirrä seinä</button></div><label class="row"><span class="mut">Väritys</span><select id="uk"><option value="max">Puristus tai leikkaus</option><option value="uC">Puristus</option><option value="uV">Leikkaus</option><option value="K">Kaatuminen</option></select></label></div><div id="plan" style="margin-top:8px"></div><div id="scale" class="scale"></div><p class="mut np" id="pinfo"></p><div id="wedit" class="np"></div></div><div id="rsum" style="display:grid;gap:16px"></div></div><div id="rtab" style="display:grid;gap:22px"></div></section><section id="malli" hidden><div class="hero"><div class="card" id="m3card"><div class="row np" id="m3a"></div><div class="row np" id="m3b" style="margin-top:6px"></div>
+<section id="runko"><div class="hero"><div class="card"><div class="row np" style="justify-content:space-between"><div class="row"><button id="msel" aria-pressed="true">Valitse ja venytä</button><button id="mdraw" aria-pressed="false">Piirrä seinä</button></div><label class="row"><span class="mut">Kerros</span><select id="pfl"></select></label><label class="row"><span class="mut">Väritys</span><select id="uk"><option value="max">Puristus tai leikkaus</option><option value="uC">Puristus</option><option value="uV">Leikkaus</option><option value="K">Kaatuminen</option></select></label></div><div id="plan" style="margin-top:8px"></div><div id="scale" class="scale"></div><p class="mut np" id="pinfo"></p><div id="wedit" class="np"></div></div><div id="rsum" style="display:grid;gap:16px"></div></div><div id="rtab" style="display:grid;gap:22px"></div></section><section id="malli" hidden><div class="hero"><div class="card" id="m3card"><div class="row np" id="m3a"></div><div class="row np" id="m3b" style="margin-top:6px"></div>
 <div class="row np" id="m3d" style="margin-top:6px;gap:6px 14px"></div>
 <div id="m3w"><canvas id="m3c" aria-hidden="true"></canvas><canvas id="m3o" tabindex="0" role="img" aria-label="Rungon 3D-malli. Mitat, kuormat ja tukireaktiot ovat myös taulukoissa. Nuolinäppäimet kääntävät, plus ja miinus zoomaavat."></canvas><div class="row np" id="m3v"><button data-v3="v">Viisto</button><button data-v3="e">Edestä</button><button data-v3="s">Sivulta</button><button data-v3="y">Päältä</button><button data-v3="a">Alta</button><button id="m3in" aria-label="Lähennä">+</button><button id="m3out" aria-label="Loitonna">−</button></div></div><img id="m3p" alt="Rungon 3D-malli">
 <div class="we np" id="m3s"></div>
 <div id="m3l" class="scale" style="margin-top:8px"></div><p class="mut np" style="margin:6px 0 0;max-width:none">Vedä kääntääksesi, rullaa tai nipistä zoomataksesi. Siirrä kahdella sormella tai vaihto-näppäin pohjassa. <span id="m3h">Päällekkäisiä tekstejä on piilossa, ja ne tulevat näkyviin lähentämällä.</span></p><p class="mut" id="m3n" style="margin:4px 0 0;max-width:none"></p><div class="row np" style="margin-top:8px"><button id="m3full">Koko näyttö</button><button id="m3png">Tallenna kuva</button></div></div><div id="m3i" style="display:grid;gap:18px"></div></div></section><section id="lahtotiedot" hidden></section><section id="seinat" hidden></section><section id="voimasuureet" hidden></section><section id="valipohjat" hidden></section><section id="perustukset" hidden></section>
 <section id="perusteet" hidden><div><h2>Laskentaperusteet ja rajaukset</h2></div><div class="two"><div><h3>Menetelmä</h3><ul>
-<li>Välipohjat ovat jäykkiä levyjä. Seinät ovat perustuksesta jäykästi tuettuja ulokkeita, jotka jäykistävät vain omassa suunnassaan. Seinän jäykkyys on k = k* · E / (H³/3I + 2(1+ν) · 1,2 · H/A), ν = 0,2.</li>
+<li>Välipohjat ovat jäykkiä levyjä. Seinät ovat perustuksesta jäykästi tuettuja ulokkeita, jotka jäykistävät vain omassa suunnassaan. Umpinaisen seinän jäykkyys on k = k* · E / (H³/3I + 2(1+ν) · 1,2 · H/A), ν = 0,2.</li>
+<li>Aukollinen seinä lasketaan kehänä: pielet ovat pilareita ja aukkojen ylä- ja alapuoliset osat palkkeja. Leikkausmuodonmuutos on mukana, liitosalueet ovat jäykkiä, ja aukkopalkin taivutusjäykkyyttä pienennetään annetulla kertoimella (oletus 0,5).</li>
+<li>Kun jokin seinä alkaa tai päättyy muussa kuin alimmassa tai ylimmässä kerroksessa, vaakavoimat jaetaan kerroksittain: jokaisella tasolla on kaksi siirtymää ja kiertymä. Päällekkäiset samansuuntaiset seinät toimivat yhtenä seinänä. Saman jaon voi valita kaikille kohteille.</li>
+<li>Kuormitusleveys laattojen suunnasta: seinälle tulee puolet välistä seuraavaan samansuuntaiseen seinään kummallakin puolella. Jos reunassa ei ole seinää ja väli on yli 1,5 m, reunalla oletetaan oma tuki. Lyhyempi väli on ulokkeena.</li>
+<li>Maanpaine on lepopaine K<sub>0</sub>(γz + q). Pohjaveden alla maan paino on γ − 10 kN/m³ ja lisäksi tulee vedenpaine. Maanalaisiin kerroksiin ei kohdistu tuulta.</li>
 <li>Kiertokeskiö ja seinävoimat ratkaistaan levyn siirtymistä ja kiertymästä. Tuuli lasketaan erikseen X- ja Y-suunnassa. Seinälle valitaan epäedullisempi, etumerkki voi olla kumpi tahansa.</li>
 <li>Tuuli: q<sub>p</sub>(z) maastoluokasta, v<sub>b,0</sub> = 21 m/s koko maassa, ρ = 1,25 kg/m³ (SFS-EN 1991-1-4 ja <a class="b" href="https://www.edilex.fi/data/rakentamismaaraykset/Actions_on_structures_instructions_2016.pdf">kansallinen liite</a>). Paineen ja imun kertoimet ovat taulukosta 7.1, ja niiden summaa pienennetään korrelaatiokertoimella 0,85–1,0 (kohta 7.2.2). Korkeusvyöhykkeet ovat kuvan 7.4 mukaiset, ja kansallinen liite sallii ne myös suojan puolelle. Suunta- ja vuodenaikakertoimet ovat 1,0.</li>
 <li>Kokonaistuulivoima lasketaan RIL 201-1:n mukaan kahdella tavalla: pintapaineilla ja voimakertoimella c<sub>f</sub> (taulukot 5.1S ja 5.2S, kaavat 5.3 ja 5.4S). Ohje sallii kummankin. Oletuksena käytetään suurempaa. Voimakerroin sisältää pintojen kitkan.</li>
@@ -73,12 +77,98 @@ a.b{color:var(--ink);font-weight:600}li{margin-bottom:6px;max-width:80ch}ul{padd
 <li>Toinen kertaluku: F<sub>V,Ed</sub> ≤ 0,31 · n/(n+1,6) · ΣE<sub>cd</sub>I/L² (EC2 5.8.3.3). Jos ehto ei täyty, vaakavoimia suurennetaan liitteen H mukaan.</li>
 <li>Reunajännitykset ovat kimmoisia: q = N/L ± 6M/L². Jos reuna on vedetty, vetoresultantti T pitää ottaa raudoituksella tai ankkuroinnilla.</li>
 <li>Puristus tarkistetaan raudoittamattomana seinänä (EC2 12.6.5.2), nurjahduspituutena kerroskorkeus. Leikkaus: τ = 1,5V/A<sub>cc</sub> ≤ f<sub>cvd</sub> (EC2 12.6.3). Vaakasauma: V ≤ µN, ylitys tappivoimana.</li>
-<li>3D-malli: kuormat ja tukireaktiot ovat valitun yhdistelmän laskenta-arvoja, ja väri näyttää käyttöasteen kerroksittain. Tuulenpaine on koko rakennuksen nettopaine tuulen puolella. Siirtymän muoto on likimääräinen. Välipohjan paksuus on havainnollistava, eikä aukkoja piirretä.</li>
+<li>3D-malli: kuormat ja tukireaktiot ovat valitun yhdistelmän laskenta-arvoja, ja väri näyttää käyttöasteen kerroksittain. Tuulenpaine on koko rakennuksen nettopaine tuulen puolella. Siirtymän muoto on likimääräinen. Välipohjan paksuus on havainnollistava.</li>
 <li>Pystysauma: v = V·S/I on leikkausvuo (kN/m). Kerroskohtainen voima on v kertaa kerroskorkeus.</li></ul></div>
-<div><h3>Ei sisälly laskentaan</h3><ul><li>Maanpaine, onnettomuuskuormat ja jatkuva sortuma, palomitoitus muuten kuin seinän paksuuden osalta sekä maanjäristys.</li><li>Mäkien ja jyrkänteiden vaikutus tuuleen, korkeat naapurirakennukset, rakennekertoimen laskenta. Lumen kinostuminen katolle.</li><li>Seinät, jotka alkavat tai päättyvät eri kerroksissa, sekä aukkojen palkit. Aukkojen vaikutus annetaan k*-kertoimella ja ehjällä osuudella.</li><li>Yhteen liitettyjen seinien L-, T- ja U-poikkileikkaukset sekä aukkojen vaikutus välipohjalevyyn.</li><li>Rungon vääntönurjahdus, perustusten painuma ja joustava tuenta.</li><li>Seinien raudoituksen mitoitus. Ohjelma antaa vedon vaatiman teräsalan ja vähimmäisraudoituksen.</li><li>Anturan ja maapohjan mitoitus. Perustuskuormat ovat anturan yläpinnan tasossa ilman anturan painoa.</li></ul>
+<div><h3>Ei sisälly laskentaan</h3><ul><li>Onnettomuuskuormat ja jatkuva sortuma, palomitoitus muuten kuin seinän paksuuden osalta sekä maanjäristys.</li><li>Mäkien ja jyrkänteiden vaikutus tuuleen, korkeat naapurirakennukset, rakennekertoimen laskenta. Lumen kinostuminen katolle.</li><li>Siirtorakenteet sellaisten seinien alla, jotka eivät jatku perustukselle. Ohjelma näyttää niiden kuormat.</li><li>Yhteen liitettyjen seinien L-, T- ja U-poikkileikkaukset sekä aukkojen vaikutus välipohjalevyyn.</li><li>Rungon vääntönurjahdus, perustusten painuma ja joustava tuenta.</li><li>Seinien raudoituksen mitoitus. Ohjelma antaa vedon vaatiman teräsalan ja vähimmäisraudoituksen.</li><li>Anturan ja maapohjan mitoitus. Perustuskuormat ovat anturan yläpinnan tasossa ilman anturan painoa.</li></ul>
 <h3>Vastuu</h3><p>Ohjelma on suunnittelun apuväline. Vastaava rakennesuunnittelija tarkistaa lähtötiedot, kertoimet ja tulokset ennen käyttöä.</p></div></div></section>
 </main><footer class="copyright np">© eraste.fi</footer><div id="say" role="status"></div>
 <script id="engine">
+/* Seinäryhmän tasokehä: pielet pilareina, aukkopalkit palkkeina (leikkausmuodonmuutos mukana), liitokset jäykkinä.
+   Yksiköt kN, m. Taso j = 0…n, kerros j on tasojen j−1 ja j välissä, sokkeli tason 0 alla. */
+const Kehys = (() => {
+  // Seinän ehjät osat kerroksessa j (0 = sokkeli): [alku, loppu] ryhmän koordinaatissa
+  function osat(w, j) {
+    if (j === 0) return w.f0 === 1 ? [[w.t0, w.t1]] : [];
+    if (j < w.f0 || j > w.f1) return [];
+    let out = [[w.t0, w.t1]];
+    for (const o of w.op) if (j >= o.f0 && j <= o.f1) out = out.flatMap(([a, b]) => o.b <= a || o.a >= b ? [[a, b]] : [[a, o.a], [o.b, b]]).filter(([a, b]) => b - a > .1);
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+  function rakenna(W, h, hp) {
+    const n = h.length, el = [], solmut = [], P = [];                      // P[j] = kerroksen j pielet
+    for (let j = 0; j <= n; j++) { P.push([]); W.forEach((w, wi) => osat(w, j).forEach(([a, b]) => P[j].push({ wi, j, a, b, x: (a + b) / 2, L: b - a, b0: w.b, A: w.b * (b - a), I: w.b * (b - a) ** 3 / 12, k: w.k || 1 }))); }
+    for (let j = 0; j <= n; j++) {                                         // solmut: päällekkäin osuvat pielet samaan jäykkään solmuun
+      const items = [...P[j].map(p => [p, 'top']), ...(j < n ? P[j + 1].map(p => [p, 'bot']) : [])], par = items.map((_, i) => i), find = i => par[i] === i ? i : par[i] = find(par[i]);
+      items.forEach(([p, s], i) => items.forEach(([q, r], k) => { if (s === 'top' && r === 'bot' && Math.min(p.b, q.b) - Math.max(p.a, q.a) > .05) par[find(i)] = find(k); }));
+      const C = new Map();
+      items.forEach(([p, s], i) => { const r = find(i); if (!C.has(r)) C.set(r, { j, a: 1e9, b: -1e9, below: [], above: [] }); const c = C.get(r); c.a = Math.min(c.a, p.a); c.b = Math.max(c.b, p.b); c[s === 'top' ? 'below' : 'above'].push(p); p[s] = c; });
+      for (const c of C.values()) { c.x = (c.a + c.b) / 2; c.fix = !c.below.length; solmut.push(c); }
+    }
+    for (let j = 0; j <= n; j++) for (const p of P[j]) { const hh = j ? h[j - 1] : hp; if (hh > 1e-6) el.push({ t: 'p', p, h: hh, lo: j ? p.bot : null, hi: p.top }); else { p.top.fix = true; } }
+    // aukkopalkit: aukon yläpuoli + ylemmän kerroksen aukon alapuoli
+    W.forEach((w, wi) => { for (let j = w.f0; j <= w.f1; j++) { const q = P[j].filter(p => p.wi === wi); for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i]; if (a.top === b.top) continue;
+      const mid = (a.b + b.a) / 2, o = w.op.find(o => j >= o.f0 && j <= o.f1 && o.a < mid && o.b > mid), u = w.op.find(o => j + 1 >= o.f0 && j + 1 <= o.f1 && o.a < mid && o.b > mid);
+      const over = o ? h[j - 1] - o.s - o.h : 0, d = Math.max(0, over) + (u && j < w.f1 ? u.s : 0);
+      if (d > .05) el.push({ t: 'l', wi, j, a: a.top, b: b.top, x1: a.b, x2: b.a, w: b.a - a.b, d, over, b0: w.b, A: w.b * d, I: w.b * d ** 3 / 12, k: w.k || 1 }); } } });
+    return { W, P, solmut, el, n, hp };
+  }
+  function ratkaise(F, E, kl) {                                            // tiivistetty jäykkyys tasosiirtymille
+    const l0 = F.hp > 1e-6 ? 0 : 1, nu = F.n + 1 - l0, free = F.solmut.filter(c => !c.fix); free.forEach((c, i) => c.d = nu + 2 * i); const N = nu + 2 * free.length;
+    const K = Array.from({ length: N }, () => new Float64Array(N));
+    for (const e of F.el) {
+      let T, k;
+      const nod = (c, x) => c && !c.fix ? { v: [[c.d, 1], [c.d + 1, x - c.x]], r: [[c.d + 1, 1]] } : { v: [], r: [] };
+      if (e.t === 'p') {
+        const { A, I, x } = e.p, h = e.h, ph = 34.56 * I / (A * h * h), EI = E * I * e.p.k / (h ** 3 * (1 + ph)), a = nod(e.lo, x), b = nod(e.hi, x), neg = q => q.map(([d, c]) => [d, -c]), lv = j => j >= l0 ? [[j - l0, 1]] : [];
+        T = [e.p.j ? lv(e.p.j - 1) : [], neg(a.r), a.v, lv(e.p.j), neg(b.r), b.v];
+        const q = E * A * e.p.k / h; k = [[12 * EI, 6 * h * EI, 0, -12 * EI, 6 * h * EI, 0], [6 * h * EI, (4 + ph) * h * h * EI, 0, -6 * h * EI, (2 - ph) * h * h * EI, 0], [0, 0, q, 0, 0, -q], [-12 * EI, -6 * h * EI, 0, 12 * EI, -6 * h * EI, 0], [6 * h * EI, (2 - ph) * h * h * EI, 0, -6 * h * EI, (4 + ph) * h * h * EI, 0], [0, 0, -q, 0, 0, q]];
+      } else {
+        const l = e.w, ph = 34.56 * e.I / (e.A * l * l), EI = E * e.I * kl * e.k / (l ** 3 * (1 + ph)), a = nod(e.a, e.x1), b = nod(e.b, e.x2);
+        T = [a.v, a.r, b.v, b.r]; k = [[12 * EI, 6 * l * EI, -12 * EI, 6 * l * EI], [6 * l * EI, (4 + ph) * l * l * EI, -6 * l * EI, (2 - ph) * l * l * EI], [-12 * EI, -6 * l * EI, 12 * EI, -6 * l * EI], [6 * l * EI, (2 - ph) * l * l * EI, -6 * l * EI, (4 + ph) * l * l * EI]];
+      }
+      e.T = T; e.K = k;
+      T.forEach((ti, i) => ti.forEach(([d, c]) => T.forEach((tj, j) => tj.forEach(([g, q]) => { K[d][g] += c * k[i][j] * q; }))));
+    }
+    const m = N - nu, L = Array.from({ length: m }, (_, i) => K[nu + i].slice(nu)), X = Array.from({ length: m }, (_, i) => Array.from(K[nu + i].slice(0, nu), v => -v));
+    for (let i = 0; i < m; i++) { const p = L[i][i]; if (!(p > 0)) return null; for (let r = i + 1; r < m; r++) { const f = L[r][i] / p; if (!f) continue; for (let c = i + 1; c < m; c++) L[r][c] -= f * L[i][c]; L[r][i] = f; for (let c = 0; c < nu; c++) X[r][c] -= f * X[i][c]; } }
+    for (let i = m - 1; i >= 0; i--) for (let c = 0; c < nu; c++) { let s = X[i][c]; for (let q = i + 1; q < m; q++) s -= L[i][q] * X[q][c]; X[i][c] = s / L[i][i]; }
+    const Kc = Array.from({ length: nu }, (_, i) => Array.from({ length: nu }, (_, j) => { let s = K[i][j]; for (let q = 0; q < m; q++) s += K[i][nu + q] * X[q][j]; return s; }));
+    // sauvavoimat yksikkösiirtymistä
+    for (const e of F.el) { const B = e.T.map(t => Array.from({ length: nu }, (_, c) => t.reduce((s, [d, q]) => s + q * (d < nu ? +(d === c) : X[d - nu][c]), 0))); e.S = e.K.map(r => Array.from({ length: nu }, (_, c) => r.reduce((s, v, i) => s + v * B[i][c], 0))); }
+    F.X = X; F.L = L; F.Kinv = inv(Kc);
+    F.Kc = Kc; F.l0 = l0; F.nu = nu; return F;
+  }
+  const kay = (e, u) => e.S.map(r => r.reduce((s, v, i) => s + v * u[i], 0));
+  // Solmukuormien (pystyvoima ja momentti) aiheuttamat sauvavoimat, tasot vapaat siirtymään. Palauttaa e → voimat
+  function kuorma(F, f) {
+    const { L, nu, X } = F, m = L.length, y = Float64Array.from(f); for (let i = 0; i < m; i++) for (let r = i + 1; r < m; r++) y[r] -= L[r][i] * y[i];
+    for (let i = m - 1; i >= 0; i--) { for (let q = i + 1; q < m; q++) y[i] -= L[i][q] * y[q]; y[i] /= L[i][i]; }
+    const rs = Array(nu).fill(0); for (let c = 0; c < nu; c++) for (let q = 0; q < m; q++) rs[c] += X[q][c] * f[q];   // Ksf·Kff⁻¹f = −Xᵀf
+    const us = F.Kinv.map(r => r.reduce((a, v, i) => a + v * rs[i], 0)), d = [...us, ...Array.from(y, (v, q) => v + X[q].reduce((a, x, c) => a + x * us[c], 0))];
+    return new Map(F.el.map(e => { const q = e.T.map(t => t.reduce((a, [g, c]) => a + c * d[g], 0)); return [e, e.K.map(r => r.reduce((a, v, i) => a + v * q[i], 0))]; }));
+  }
+  // Pystykuorma ylhäältä alas. slab(w,j) = viivakuorma tasolta j (kN/m), own(w) = seinän paino kN/m², gb(w) = alapohja kN/m
+  function pysty(F, h, slab, own, gb) {
+    const fk = F.L && F.W.some(w => w.op.length) ? new Float64Array(F.L.length) : null; let suora = true;   // aukollinen ryhmä: kuormat kehälle
+    const st = new Map(), siirto = [], put = (p, N, x, M = 0) => { const q = st.get(p); q.N += N; q.M += M + N * (x - p.x); if (fk && suora && !p.top.fix) { const d = p.top.d - F.nu; fk[d] -= N; fk[d + 1] -= N * (x - p.top.x) + M; } };
+    for (const r of F.P) for (const p of r) st.set(p, { N: 0, M: 0 });
+    for (let j = F.n; j >= 0; j--) {
+      F.W.forEach((w, wi) => { const q = F.P[j].filter(p => p.wi === wi); if (!q.length) return; const hh = j ? h[j - 1] : F.hp, line = j ? slab(w, j) : gb(w);
+        q.forEach((p, i) => { const a = i ? (q[i - 1].b + p.a) / 2 : w.t0, b = i < q.length - 1 ? (p.b + q[i + 1].a) / 2 : w.t1; put(p, line * (b - a), (a + b) / 2); put(p, own(w) * p.L * hh, p.x); });
+        for (const o of w.op) if (j && j >= o.f0 && j <= o.f1) { const G = own(w) * (o.b - o.a) * Math.max(0, hh - o.h) / 2; for (const p of [q.filter(p => p.b <= o.a + .11).at(-1), q.find(p => p.a >= o.b - .11)].filter((p, _, A) => p).flatMap((p, _, A) => A.length === 1 ? [p, p] : [p])) put(p, G, p.x); } });
+      // alemmille pielille solmun kautta, tasopoikkileikkaus
+      suora = false; if (j > 0) for (const c of F.solmut.filter(c => c.j === j - 1)) { let N = 0, m = 0; for (const p of c.above) { const q = st.get(p); N += q.N; m += q.M + q.N * p.x; } if (!c.above.length) continue;
+        if (!c.below.length) { if (j > 1 || F.W[c.above[0].wi].f0 > 1) siirto.push({ wi: c.above[0].wi, j, N, x: N ? m / N : c.x }); continue; }
+        const A = c.below.reduce((s, p) => s + p.A, 0), xc = c.below.reduce((s, p) => s + p.A * p.x, 0) / A, I = c.below.reduce((s, p) => s + p.I + p.A * (p.x - xc) ** 2, 0), M = m - N * xc;
+        for (const p of c.below) put(p, N * p.A / A + M * (p.x - xc) * p.A / I, p.x, M * p.I / I); }
+      suora = true;
+    }
+    const lin = new Map(); if (fk) for (const [e, q] of kuorma(F, fk)) if (e.t === 'p') st.set(e.p, { N: -q[5], M: -q[1], Mt: q[4], V: q[3] }); else lin.set(e, { V: Math.abs(q[0]), M: Math.max(Math.abs(q[1]), Math.abs(q[3])) });
+    return { st, siirto, lin };
+  }
+  const inv = A => { const n = A.length, M = A.map((r, i) => [...r, ...r.map((_, j) => +(i === j))]); for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; if (Math.abs(M[p][i]) < 1e-12) return null;[M[i], M[p]] = [M[p], M[i]]; const d = M[i][i]; for (let c = i; c < 2 * n; c++) M[i][c] /= d; for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i]; if (f) for (let c = i; c < 2 * n; c++) M[r][c] -= f * M[i][c]; } } return M.map(r => r.slice(n)); };
+  return { rakenna, ratkaise, pysty, kay, inv };
+})();
 /* Laskentaydin. Yksiköt: kN, m, kN/m². Syötteessä mitat mm, lujuudet MPa. */
 const Laskenta = (() => {
   function betoni(fck, gc) {
@@ -141,6 +231,18 @@ const Laskenta = (() => {
     }
     return m.map((x, i) => x[3] / x[i]);
   }
+  // Kuormitusleveydet laattojen kantosuunnasta: puolet välistä seuraavaan samansuuntaiseen seinään kummallakin puolella (m, kerroksittain)
+  function leveydet(walls, geo, n, sp) {
+    const o = sp === 'Y' ? 'c' : 's', at = sp === 'Y' ? 'y' : 'x', al = sp === 'Y' ? 'x' : 'y', e0 = geo[at + '0'] / 1e3, e1 = e0 + geo['b' + at] / 1e3;
+    const B = walls.filter(w => Math.abs(w[o]) > .98 && w.L > 0), iv = w => [Math.min(w[al + '1'], w[al + '2']), Math.max(w[al + '1'], w[al + '2'])], out = new Map(walls.map(w => [w, Array(n + 1).fill(0)])); let area = 0, span = 0, len = 0;
+    for (let j = 1; j <= n; j++) { const C = B.filter(w => w.f0 <= j && j <= w.f1); for (const w of C) { const [a, b] = iv(w); let t = 0;
+      for (let k = 0; k < 24; k++) { const u = a + (b - a) * (k + .5) / 24; let up = 1e9, dn = 1e9; for (const q of C) { if (q === w) continue; const [c, d] = iv(q); if (u < c - .15 || u > d + .15) continue; const v = q[at] - w[at]; if (v > .3) up = Math.min(up, v); else if (v < -.3) dn = Math.min(dn, -v); }
+        for (const [v, e] of [[up, e1 - w[at]], [dn, w[at] - e0]]) { if (v < 1e8) { t += v / 2 / 24; if (j === 1) { area += v / 2 * (b - a) / 24; span += v * (b - a) / 24; len += (b - a) / 24; } } else if (e > 0) t += (e > 1.5 ? e / 2 : e) / 24; } }
+      out.get(w)[j] = t; } }
+    return { out, area, span: len ? span / len : 1e9 };
+  }
+  // Maanpaine kellarin ulkoseinään, kN/m²: lepopaine, pintakuorma ja pohjavesi. Syvyys d maanpinnasta, vedenpinta dw.
+  const maa = (o, zg) => z => { const d = zg - z; if (d <= 0) return 0; const dw = Math.max(0, d - Math.max(0, zg - o.gw)); return o.K0 * (o.gam * (d - dw) + (o.gam - 10) * dw + o.q) + 10 * dw; };
   function calc(p0) {
     let p = p0, sn = null;
     if (p.snow.mode === 'n') { sn = lumi(p.snow, p.geo.bx / 1e3, p.geo.by / 1e3); p = { ...p, floors: p.floors.map(f => f.t === 'S' ? { ...f, q: sn.s } : f) }; }
@@ -149,8 +251,8 @@ const Laskenta = (() => {
     const type = Object.fromEntries(p.types.map(t => [t.id, t]));
     const walls = p.walls.map(w => {
       const x1 = w.x1 / 1e3, y1 = w.y1 / 1e3, x2 = w.x2 / 1e3, y2 = w.y2 / 1e3, L = Math.hypot(x2 - x1, y2 - y1), b = w.b / 1e3;
-      return { w, id: w.id, name: w.name, x1, y1, x2, y2, L, b, x: (x1 + x2) / 2, y: (y1 + y2) / 2, c: L ? (x2 - x1) / L : 0, s: L ? (y2 - y1) / L : 0,
-        A: b * L, I: b * L ** 3 / 12, g: (type[w.type]?.g || 0) * w.ehja / 100, trib: w.trib / 1e3 };
+      return { w, id: w.id, name: w.name, f0: Math.max(1, Math.round(w.f0 || 1)), f1: w.f1 > 0 ? Math.min(p.floors.length, Math.round(w.f1)) : p.floors.length, x1, y1, x2, y2, L, b, x: (x1 + x2) / 2, y: (y1 + y2) / 2, c: L ? (x2 - x1) / L : 0, s: L ? (y2 - y1) / L : 0,
+        A: b * L, I: b * L ** 3 / 12, g: (type[w.type]?.g || 0) * (w.op?.length ? 1 : w.ehja / 100), trib: w.trib / 1e3 };
     });
     for (const w of walls) if (!(w.L > 0 && w.b > 0 && w.w.k > 0)) err.push(`Seinä ${w.name.replace(/^Seinä /, '')}: pituuden, paksuuden ja k*-kertoimen pitää olla suurempia kuin nolla.`);
     const n = p.floors.length, hp = p.geo.plinth / 1e3, par = p.geo.parapet / 1e3, h = p.floors.map(f => f.h / 1e3);
@@ -158,11 +260,31 @@ const Laskenta = (() => {
     if (h.some(x => !(x > 0))) err.push('Jokaisen kerroksen korkeuden pitää olla suurempi kuin nolla.');
     if (!(p.geo.bx > 0 && p.geo.by > 0 && p.geo.area > 0)) err.push('Anna rakennuksen leveys, syvyys ja kerrosala.');
     if (walls.length < 3) err.push('Jäykistykseen tarvitaan vähintään kolme seinää.');
+    for (const w of walls) { const nm = `Seinä ${w.name.replace(/^Seinä /, '')}`;
+      w.op = (w.w.op || []).map(o => ({ a: o.x / 1e3, b: (o.x + o.w) / 1e3, s: o.s / 1e3, h: o.h / 1e3, f0: Math.max(w.f0, Math.round(o.f0 || 1)), f1: o.f1 > 0 ? Math.min(w.f1, Math.round(o.f1)) : w.f1 })).filter(o => o.b > o.a && o.h > 0 && o.f0 <= o.f1);
+      if (w.f0 > w.f1) err.push(`${nm}: ylin kerros on alempana kuin alin kerros.`);
+      for (const o of w.op) { if (o.a < -1e-6 || o.b > w.L + 1e-6) err.push(`${nm}: aukko menee seinän pään yli.`); for (let j = o.f0; j <= o.f1; j++) if (o.s + o.h > h[j - 1] + 1e-6) { err.push(`${nm}: aukko on korkeampi kuin kerros ${p.floors[j - 1].n}.`); break; } }
+      w.op.forEach((a, i) => w.op.forEach((b, k) => { if (k > i && a.a < b.b && b.a < a.b && a.f0 <= b.f1 && b.f0 <= a.f1) err.push(`${nm}: aukot ovat päällekkäin.`); }));
+      if (!err.length) for (let j = w.f0; j <= w.f1; j++) { const q = w.op.filter(o => j >= o.f0 && j <= o.f1).sort((a, b) => a.a - b.a); let u = 0, ok = false; for (const o of q) { if (o.a - u > .1) ok = true; u = o.b; } if (!(ok || w.L - u > .1)) { err.push(`${nm}: kerroksessa ${p.floors[j - 1].n} ei ole yhtään pieltä.`); break; } } }
     if (err.length) return { err, warn, bet };
     const z = [hp]; h.forEach(x => z.push(z[z.length - 1] + x));          // z[i] = kerroksen i katon korko, z[0] = sokkelin yläpinta
     const H = z[n];
     // --- jäykkyydet ja kiertokeskiö ---
-    for (const w of walls) w.k = E / (H ** 3 / (3 * w.I) + 2 * (1 + 0.2) * 1.2 * H / w.A) * w.w.k;
+    const vary = walls.some(w => w.f0 > 1 || w.f1 < n), mat = vary || p.mat.dist === 1, klin = p.mat.klin || .5;
+    const has = (w, j) => w.f0 <= j && j <= w.f1;                         // onko seinä kerroksessa j
+    for (const w of walls) { w.flip = 1; w.t0 = 0; w.t1 = w.L; w.Ie = w.I; }
+    // ryhmät: päällekkäiset samansuuntaiset seinät samaan kehään (vain kerroksittaisessa mallissa)
+    const gr = [], gOf = new Map();
+    { const par = walls.map((_, i) => i), find = i => par[i] === i ? i : par[i] = find(par[i]);
+      if (vary) walls.forEach((a, i) => walls.forEach((b, k) => { if (a.f1 + 1 !== b.f0 || Math.abs(a.c * b.s - a.s * b.c) > .02) return; const d = Math.abs((b.x - a.x) * a.s - (b.y - a.y) * a.c), u = (q, x, y) => (x - q.x1) * q.c + (y - q.y1) * q.s, t = [u(a, b.x1, b.y1), u(a, b.x2, b.y2)]; if (d < .3 && Math.min(a.L, Math.max(...t)) - Math.max(0, Math.min(...t)) > .05) par[find(k)] = find(i); }));
+      const M = new Map(); walls.forEach((w, i) => { const q = find(i); if (!M.has(q)) M.set(q, []); M.get(q).push(i); });
+      for (const ix of M.values()) { const W = ix.map(i => walls[i]), a = W[0], g = { ix, W, c: a.c, s: a.s, x: a.x, y: a.y };
+        for (const w of W) { w.flip = a.c * w.c + a.s * w.s < 0 ? -1 : 1; const t = (w.x1 - a.x1) * a.c + (w.y1 - a.y1) * a.s; w.t0 = w.flip > 0 ? t : t - w.L; w.t1 = w.t0 + w.L; w.opo = w.op; }
+        const K = W.map(w => ({ ...w, src: w, k: w.w.k, op: w.op.map(o => ({ ...o, a: w.flip > 0 ? w.t0 + o.a : w.t1 - o.b, b: w.flip > 0 ? w.t0 + o.b : w.t1 - o.a })) }));
+        g.F = Kehys.rakenna(K, h, hp); g.fr = mat || W.some(w => w.op.length); if (g.fr && !Kehys.ratkaise(g.F, E, klin)) { err.push(`Seinä ${a.name}: aukkojen jäykkyyttä ei voi laskea.`); return { err, warn, bet }; }
+        gr.push(g); ix.forEach(i => gOf.set(walls[i], g)); } }
+    for (const w of walls) { const g = gOf.get(w), k0 = E / (H ** 3 / (3 * w.I) + 2 * (1 + 0.2) * 1.2 * H / w.A) * w.w.k; w.k = k0;
+      if (!vary && g.fr && w.op.length) { g.flex = Kehys.inv(g.F.Kc); w.k = 1 / g.flex.at(-1).at(-1); w.Ie = w.I * w.w.k * Math.min(1, w.k / k0) / w.w.k; } w.kr = w.k / k0; }
     const cx = p.geo.x0 / 1e3 + p.geo.bx / 2e3, cy = p.geo.y0 / 1e3 + p.geo.by / 2e3;
     const S = f => walls.reduce((a, w) => a + f(w), 0);
     const kxx = S(w => w.k * w.c ** 2), kyy = S(w => w.k * w.s ** 2), kxy = S(w => w.k * w.c * w.s);
@@ -184,13 +306,21 @@ const Laskenta = (() => {
     const shd = { X: share(1, 0, X, Y), Y: share(0, 1, X, Y) };           // ilman kiertymää
     const shE = { X: [share(1, 0, cx, cy + ey), share(1, 0, cx, cy - ey)], Y: [share(0, 1, cx + ex, cy), share(0, 1, cx - ex, cy)] };
     // --- kuormat tasoittain, indeksi 0 = sokkelin yläpinta, i = kerroksen i katto ---
-    const A = p.geo.area, nb = p.other.reduce((a, o) => a + o.g * o.jm, 0), wallm = S(w => w.g * w.L);
+    const sl = p.slab || {}, auto = sl.auto === 1; let cov = null, span = sl.span === 'X' || sl.span === 'Y' ? sl.span : null;
+    if (auto) { const t = { X: leveydet(walls, p.geo, n, 'X'), Y: leveydet(walls, p.geo, n, 'Y') }; if (!span) span = t.X.area > t.Y.area * 1.05 || (t.X.area > t.Y.area * .95 && t.X.span < t.Y.span) ? 'X' : 'Y'; cov = t[span]; }
+    for (const w of walls) { w.man = !auto || w.w.tm === 1; w.tr = w.man ? Array(n + 1).fill(w.trib) : cov.out.get(w); w.trib = Math.max(...w.tr.filter((_, j) => has(w, j)), 0); }
+    const A = p.geo.area, nb = p.other.reduce((a, o) => a + o.g * o.jm, 0), wm = (w, j) => w.g * (w.L - (w.op.reduce((a, o) => a + (j >= o.f0 && j <= o.f1 ? (o.b - o.a) * o.h : 0), 0)) / (h[j - 1] || 1));
+    const wallm = S(w => w.f0 === 1 ? w.g * w.L : 0);
     const lev = [{ G: A * p.geo.gbase, Q: 0, S: 0 }];
-    p.floors.forEach((f, i) => lev.push({ G: A * f.g + (wallm + nb) * h[i], Q: f.t === 'S' ? 0 : A * f.q, S: f.t === 'S' ? A * f.q : 0 }));
-    lev.forEach((l, i) => { l.z = z[i]; l.t = i === 0 ? h[0] / 2 : i === n ? h[n - 1] / 2 + par : (h[i - 1] + h[i]) / 2; });
+    p.floors.forEach((f, i) => lev.push({ G: A * f.g + (S(w => has(w, i + 1) ? wm(w, i + 1) : 0) + nb) * h[i], Q: f.t === 'S' ? 0 : A * f.q, S: f.t === 'S' ? A * f.q : 0 }));
+    const so = { nb: 0, gam: 18, K0: .5, q: 10, gw: 0, x0: 1, x1: 1, y0: 1, y1: 1, ...(p.soil || {}) }, ng = Math.max(0, Math.min(n - 1, Math.round(so.nb))), zg = z[ng];
+    lev.forEach((l, i) => { l.z = z[i]; l.t = i < ng ? 0 : i === ng ? h[ng] / 2 : i === n ? h[n - 1] / 2 + par : (h[i - 1] + h[i]) / 2; });
     const tot = k => lev.reduce((a, l) => a + l[k], 0), sum = { G: tot('G') + wallm * hp, Q: tot('Q'), S: tot('S') };
-    const sumQt = h.reduce((a, x) => a + x, 0) + par;
-    // tuulivyöhykkeet integroidaan kerrostasojen vaikutuskorkeuksille; maanpinta = sokkelin yläpinta
+    const sumQt = H - zg + par;
+    // maanpaineen resultantti tasoille kN/m seinän leveyttä; paine jaetaan seinäkaistan tukireaktioina
+    const ep = maa(so, zg), Ep = lev.map(() => 0); if (ng) for (let i = 0; i <= ng; i++) { const a = i ? z[i - 1] : 0, b = z[i]; if (b - a < 1e-6) continue; for (let k = 0; k < 20; k++) { const y = a + (b - a) * (k + .5) / 20, f = ep(y) * (b - a) / 20, t = (y - a) / (b - a); Ep[i] += f * t; if (i) Ep[i - 1] += f * (1 - t); } }
+    const bal = { X: ng ? Math.abs(so.x0 - so.x1) : 0, Y: ng ? Math.abs(so.y0 - so.y1) : 0 };
+    // tuulivyöhykkeet integroidaan kerrostasojen vaikutuskorkeuksille; maanpinta = sokkelin tai ylimmän kellarikerroksen yläpinta
     const bm = p.geo.bx / 1e3, dm = p.geo.by / 1e3, wz = { X: tuuli(p.wind, 'X', sumQt, dm, bm), Y: tuuli(p.wind, 'Y', sumQt, bm, dm) }, Wl = {}, Wk = {};
     for (const [d, wb] of [['X', dm], ['Y', bm]]) {
       let a = 0; Wl[d] = lev.map(l => { const y = a + l.t, f = wz[d].zones.reduce((s, q) => s + q.w * Math.max(0, Math.min(y, q.y) - Math.max(a, q.a)), 0) * wb; a = y; return f; });
@@ -198,34 +328,60 @@ const Laskenta = (() => {
       if (p.wind.mode === 'n' && sumQt >= 15 && (sumQt >= 100 || sumQt >= 4 * (d === 'X' ? bm : dm))) warn.push(`Tuuli ${d}-suunnassa: rakennus on niin korkea tai hoikka, että rakennekerroin c_s c_d pitää laskea erikseen (SFS-EN 1991-1-4, 6.2).`);
     }
     if (sn && !p.floors.some(f => f.t === 'S')) warn.push('Lumikuorma lasketaan sijainnista, mutta minkään kerroksen kuorman laji ei ole Lumi. Lumikuorma ei ole mukana.');
+    const Es = { X: Ep.map(f => f * dm * bal.X), Y: Ep.map(f => f * bm * bal.Y) };   // toispuoleinen maanpaine, ominaisarvo kN
     const ah = Math.min(1, Math.max(2 / 3, 2 / Math.sqrt(H + par)));
     for (const d of ['X', 'Y']) if (p.wind.mode === 'n') {
       const b = d === 'X' ? dm : bm, dep = d === 'X' ? bm : dm;
       if (wz[d].meth === 'cf' && wz[d].lam > 10) warn.push(`Tuuli ${d}-suunnassa: hoikkuus λ on ${wz[d].lam.toFixed(1).replace('.', ',')}. RIL 201-1:n voimakerrointaulukko on voimassa vain, kun λ ≤ 10.`);
       if (wz[d].meth === 'cp' && 2 * dep * sumQt + dep * b > 4 * 2 * b * sumQt) warn.push(`Tuuli ${d}-suunnassa: rakennus on niin pitkä tuulen suunnassa, että pintojen kitka pitää lisätä (SFS-EN 1991-1-4, 5.3). Voimakerroinmenetelmä sisältää kitkan.`);
     }
-    const m = { X: walls.filter(w => Math.abs(w.c) > .5).length, Y: walls.filter(w => Math.abs(w.s) > .5).length };
+    const m = { X: gr.filter(w => Math.abs(w.c) > .5).length, Y: gr.filter(w => Math.abs(w.s) > .5).length };
     const th = {}; for (const d of ['X', 'Y']) th[d] = ah * Math.sqrt(.5 * (1 + 1 / m[d])) / 200;
     const KFI = p.mat.kfi;
     const comb = p.combos.map(c => { const u = c.t === 'MRT'; return { ...c, G: u && c.G > 1 ? c.G * KFI : c.G, Q: u ? c.Q * KFI : c.Q, S: u ? c.S * KFI : c.S, W: u ? c.W * KFI : c.W }; });
     // --- 2. kertaluku, EC2 5.8.3.3 ja liite H ---
     const Ecd = bet.Ecm / 1.2 * 1e6, ns = n, L0 = H;
-    const Ic = { X: S(w => w.I * w.w.k * w.c ** 2), Y: S(w => w.I * w.w.k * w.s ** 2) };
+    const Ic = { X: S(w => w.Ie * w.w.k * w.c ** 2), Y: S(w => w.Ie * w.w.k * w.s ** 2) };
+    // --- kerroksittainen malli: jokaisella tasolla kaksi siirtymää ja kiertymä ---
+    let glob = null;
+    if (mat) { const l0 = hp > 1e-6 ? 0 : 1, nu = n + 1 - l0, K = Array.from({ length: 3 * nu }, () => new Float64Array(3 * nu)); for (const g of gr) { g.v = [g.c, g.s, ((g.x - cx) * g.s - (g.y - cy) * g.c) / 10]; for (let i = 0; i < nu; i++) for (let k = 0; k < nu; k++) { const q = g.F.Kc[i][k]; if (q) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) K[3 * i + a][3 * k + b] += q * g.v[a] * g.v[b]; } }
+      const I = Kehys.inv(K.map(r => Array.from(r))); if (!I || I.some((r, i) => !(r[i] > 0))) { err.push('Runko ei ole stabiili kaikissa kerroksissa: jokaisessa kerroksessa pitää olla jäykistäviä seiniä molempiin suuntiin.'); return { err, warn, bet }; }
+      glob = { l0, nu, solve: (F, d, e) => { const f = new Float64Array(3 * nu); for (let i = 0; i < nu; i++) { const q = F[i + l0]; f[3 * i + (d === 'X' ? 0 : 1)] = q; f[3 * i + 2] = (d === 'X' ? -q * e : q * e) / 10; } return I.map(r => r.reduce((a, v, i) => a + v * f[i], 0)); } };
+      const un = lev.map((l, i) => i ? (i === n ? h[n - 1] / 2 : (h[i - 1] + h[i]) / 2) : 0);
+      for (const d of ['X', 'Y']) { const U = glob.solve(un, d, 0), T = glob.solve(un.map(f => d === 'X' ? 0 : f), 'Y', 1), T0 = glob.solve(un, 'Y', 0), de = U[3 * (nu - 1) + (d === 'X' ? 0 : 1)], rot = glob.solve(un, 'Y', 1)[3 * nu - 1] - T0[3 * nu - 1], e = -U[3 * nu - 1] / rot;
+        Ic[d] = H ** 4 / (8 * E * de); glob[d] = d === 'X' ? cy - e : cx + e; } }
+    const RX = glob ? glob.Y : X, RY = glob ? glob.X : Y;
     const NEd = c => c.G * sum.G + c.Q * sum.Q + c.S * sum.S;
     const FV = Math.max(0, ...comb.filter(c => c.t === 'MRT').map(NEd));
     const sec = {}; for (const d of ['X', 'Y']) { const lim = .31 * ns / (ns + 1.6) * Ecd * Ic[d] / L0 ** 2; sec[d] = { lim, u: FV / lim, ok: FV <= lim }; }
     const amp = (c, d) => { if (sec[d].ok || c.t !== 'MRT') return 1; const r = NEd(c) / (10 * sec[d].lim); return r < 1 ? 1 / (1 - r) : Infinity; };
     for (const d of ['X', 'Y']) if (FV >= 10 * sec[d].lim) err.push(`Rungon kokonaisstabiliteetti ei riitä ${d}-suunnassa: pystykuorma ylittää nurjahduskuorman.`);
     if (err.length) return { err, warn, bet };
-    const Fh = (c, d) => { const a = amp(c, d); return lev.map((l, i) => a * (th[d] * (c.G * l.G + c.Q * l.Q + c.S * l.S) + c.W * Wl[d][i])); };
+    const gE = c => c.t === 'MRT' ? Math.max(c.G, 1.15 * KFI) : 1;        // maanpaine on vaakavoimana epäedullinen
+    const Fh = (c, d) => { const a = amp(c, d); return lev.map((l, i) => a * (th[d] * (c.G * l.G + c.Q * l.Q + c.S * l.S) + c.W * Wl[d][i]) + gE(c) * Es[d][i]); };
     // Kuormitustapaukset: koko vaakakuorma keskellä (± lisäepäkeskisyys) sekä epäsymmetrinen tuuli, kuva 7.1:
     // tuulen puolen paine kasvaa nollasta täyteen arvoon, imu on tasainen.
     const asym = {}; for (const [d, wb] of [['X', dm], ['Y', bm]]) { const { cd, ce } = wz[d], e = cd / 2 * wb / 6 / (cd / 2 + ce);
       asym[d] = p.wind.asym === 0 ? null : { r: (cd / 2 + ce) / (cd + ce), e, sh: d === 'X' ? [share(1, 0, cx, cy + e), share(1, 0, cx, cy - e)] : [share(0, 1, cx + e, cy), share(0, 1, cx - e, cy)] }; }
-    const Fi = (c, d) => { const a = amp(c, d); return lev.map(l => a * th[d] * (c.G * l.G + c.Q * l.Q + c.S * l.S)); };
-    const sets = (c, d) => { const F = Fh(c, d), o = shE[d].map(s => i => F.map(f => f * s[i]));       // palauttaa seinän i tasovoimat
-      if (asym[d] && c.W) { const I = Fi(c, d), a = amp(c, d); for (const s of asym[d].sh) o.push(i => I.map((f, j) => f * sh[d][i] + a * c.W * asym[d].r * Wl[d][j] * s[i])); }
-      return o; };
+    const Fi = (c, d) => { const a = amp(c, d); return lev.map((l, i) => a * th[d] * (c.G * l.G + c.Q * l.Q + c.S * l.S) + gE(c) * Es[d][i]); };
+    const secN = [...p.floors.map((f, i) => ({ n: f.n, z: z[i], i: i + 1, l0: h[i] })), { n: 'Perustus', z: 0, i: 0, l0: hp || .001 }];
+    // Tapaus = summa (tasovoimat, epäkeskisyys). vast(c,d) antaa seinäryhmien tasosiirtymät tai -voimat.
+    const eo = { X: ey, Y: ex }, cases = (c, d) => { const F = Fh(c, d), o = [[[F, eo[d]]], [[F, -eo[d]]]];
+      if (asym[d] && c.W) { const I = Fi(c, d), a = amp(c, d), Fw = Wl[d].map(f => a * c.W * asym[d].r * f); for (const s of [1, -1]) o.push([[I, 0], [Fw, s * asym[d].e]]); } return o; };
+    const shAt = (d, e) => d === 'X' ? share(1, 0, cx, cy + e) : share(0, 1, cx + e, cy), shC = new Map(), shm = (d, e) => { const k = d + e; if (!shC.has(k)) shC.set(k, shAt(d, e)); return shC.get(k); };
+    const Rs = (ts, d) => { if (!glob) { const q = ts.map(([F, e]) => [F, shm(d, e)]); return { F: i => lev.map((_, j) => q.reduce((a, [F, s]) => a + F[j] * s[i], 0)) }; }
+      const U = ts.map(([F, e]) => glob.solve(F, d, e)).reduce((a, b) => a.map((v, i) => v + b[i])), q = glob.l0 ? ts.map(([F, e]) => [F[0], shm(d, e)]) : [];
+      return { U, u: g => Array.from({ length: glob.nu }, (_, i) => g.v[0] * U[3 * i] + g.v[1] * U[3 * i + 1] + g.v[2] * U[3 * i + 2]), F0: i => q.reduce((a, [f, s]) => a + f * s[i], 0) }; };
+    const sets = (c, d) => cases(c, d).map(t => Rs(t, d));
+    // Ryhmän sauvavoimat tasosiirtymistä u: seinän leikkaukset ja pielten voimat kerroksittain, etumerkki seinän omassa suunnassa
+    const osavoimat = (g, w, u) => { const wi = g.W.indexOf(w), sec = Array.from({ length: n + 1 }, () => ({ V: 0, M: 0, p: [] })), lin = [], xm = (w.t0 + w.t1) / 2;
+      for (const e of g.F.el) { if (e.t === 'p' ? e.p.wi !== wi : e.wi !== wi) continue; const q = Kehys.kay(e, u); if (e.t === 'l') { lin.push({ e, V: Math.abs(q[0]), M: Math.max(Math.abs(q[1]), Math.abs(q[3])) }); continue; }
+        const s = sec[e.p.j ? e.p.j - 1 : n], f = w.flip, dN = -q[5]; s.V += f * q[3]; s.M += f * (-q[1] + dN * (e.p.x - xm)); s.p.push({ p: e.p, V: Math.abs(q[3]), M: Math.max(Math.abs(q[1]), Math.abs(q[4])), dN: Math.abs(dN) }); }
+      if (hp <= 1e-6) sec[n] = { ...sec[0], p: [] }; return { sec, lin }; };
+    const vaste = (r, i) => { const w = walls[i], g = gOf.get(w); if (glob) { const q = osavoimat(g, w, r.u(g)); if (w.f0 === 1 && glob.l0) q.sec[n] = { ...q.sec[n], V: q.sec[n].V + r.F0(i) * 1 }; return q; }
+      const F = r.F(i), sec = secN.map(s => { let V = 0, M = 0; for (let j = s.i; j <= n; j++) { V += F[j]; M += F[j] * (z[j] - s.z); } return { V, M, p: [] }; });
+      if (g.flex) { const q = osavoimat(g, w, g.flex.map(r => r.reduce((a, v, j) => a + v * F[j + g.F.l0], 0))); sec.forEach((s, k) => { s.p = k < n ? q.sec[k].p : []; }); return { sec, lin: q.lin }; }
+      return { sec, lin: [] }; };
     // --- siirtymät käyttörajatilassa ---
     const top = H, G = E / 2.4;
     const dispOf = (w, F) => F.reduce((a, f, j) => a + f * (z[j] ** 2 * (3 * top - z[j]) / (6 * E * w.I) + 1.2 * z[j] / (G * w.A)), 0) / w.w.k;
@@ -234,56 +390,71 @@ const Laskenta = (() => {
     for (const d of ['X', 'Y']) {
       let best = { v: 0 };
       for (const c of comb.filter(c => c.t === 'KRT')) for (const s of sets(c, d)) {
-        const di = walls.map((w, i) => dispOf(w, s(i)));
-        const v = Math.abs(di.reduce((a, x, i) => a + x * sh[d][i], 0)), f = Math.abs(di.reduce((a, x, i) => a + x * tq[i], 0));
+        let v, f; if (glob) { const q = 3 * (glob.nu - 1); v = Math.abs(s.U[q + (d === 'X' ? 0 : 1)]); f = Math.abs(s.U[q + 2]) / 10; }
+        else { const di = walls.map((w, i) => { const F = s.F(i), g = gOf.get(w); return g.flex ? g.flex.at(-1).reduce((a, q, j) => a + q * F[j + g.F.l0], 0) : dispOf(w, F); });
+          v = Math.abs(di.reduce((a, x, i) => a + x * sh[d][i], 0)); f = Math.abs(di.reduce((a, x, i) => a + x * tq[i], 0)); }
         const far = d === 'X' ? Math.max(Math.abs(p.geo.y0 / 1e3 - cy), 0) : Math.max(Math.abs(p.geo.x0 / 1e3 - cx), 0);
         const t = v + f * far; if (t > best.v) best = { v: t, mid: v, fi: f, combo: c.n };
       }
       best.lim = (H) / p.mat.dlim; best.u = best.v / best.lim; disp[d] = best;
     }
     // --- seinien voimasuureet: poikkileikkaus kerroksen alapinnassa ja anturan päällä ---
-    const secN = [...p.floors.map((f, i) => ({ n: f.n, z: z[i], i: i + 1, l0: h[i] })), { n: 'Perustus', z: 0, i: 0, l0: hp || .001 }];
+    const tyhja = s => ({ ...s, no: 1, q: 0, N: 0, V: 0, M: 0, e: 0, qmax: 0, qmin: 0, x0: 0, T: 0, Lef: 0, qef: 0, sc: 0, tau: 0, fv: 1, uV: 0, nrd: 0, uC: 0, tap: 0, muN: 0, vj: 0, As: 0, uK: 0, p: [] });
+    // Poikkileikkauksen jännitykset: N puristus (pienin ja suurin), M, V, pituus L
+    const jannitys = (N, N2, V, M, L, b, l0) => { const q = N / L, dq = 6 * M / L ** 2, qmax = N2 / L + dq, qmin = q - dq, x0 = qmin < 0 ? L * -qmin / (q + dq - qmin) : 0, T = -Math.min(0, qmin) * Math.min(x0, L) / 2, Ac = b * Math.max(.02 * L, L - x0), sc = Math.max(0, N + T) / Ac / 1e3, tau = 1.5 * V / Ac / 1e3, fv = fcvd(bet, sc);
+      const et = p.mat.e0 / 1e3 + l0 / 400, r = 1 - 2 * et / b, fi = Math.max(0, Math.min(r, 1.14 * r - .02 * l0 / b)), nrd = fi * bet.fcdpl * 1e3 * b;
+      return { qmax, qmin, x0, T, sc, tau, fv, uV: fv ? tau / fv : 9.99, nrd, uC: nrd ? qmax / nrd : 9.99, As: T / (p.mat.fyk / 1.15) * 1e3 }; };
+    const siirrot = [];
+    for (const g of gr) { const f = k => Kehys.pysty(g.F, h, (w, j) => { const fl = p.floors[j - 1]; return (k === 'G' ? fl.g : (fl.t === 'S') === (k === 'S') ? fl.q : 0) * w.src.tr[j]; }, w => k === 'G' ? w.g : 0, w => k === 'G' ? p.geo.gbase * w.src.trib : 0); g.pk = { G: f('G'), Q: f('Q'), S: f('S') };
+      g.pk.G.siirto.forEach((t, i) => siirrot.push({ w: g.W[t.wi], j: t.j, G: t.N, Q: g.pk.Q.siirto[i]?.N || 0, S: g.pk.S.siirto[i]?.N || 0 })); }
     walls.forEach((w, wi) => {
       w.sX = sh.X[wi]; w.sY = sh.Y[wi]; w.dX = shd.X[wi]; w.dY = shd.Y[wi];
-      const line = (c, k) => secN.map(s => { let g = 0; for (let j = Math.max(s.i, 1); j <= n; j++) { const f = p.floors[j - 1];
-        if (k === 'G') g += f.g * w.trib + w.g * h[j - 1]; else if ((f.t === 'S') === (k === 'S')) g += f.q * w.trib; }
-        if (s.i === 0 && k === 'G') g += w.g * hp + p.geo.gbase * w.trib; return g; });
-      w.lG = line(0, 'G'); w.lQ = line(0, 'Q'); w.lS = line(0, 'S');
+      const g = gOf.get(w), me = g.W.indexOf(w), xm = (w.t0 + w.t1) / 2, sj = secN.map((s, si) => si < n ? si + 1 : 0);
+      const pie = sj.map(j => { let q = g.F.P[j].filter(p => p.wi === me); if (!j && hp <= 1e-6) q = g.F.P[1].filter(p => p.wi === me); return q; });
+      const grav = k => pie.map(q => q.map(p => { const v = g.pk[k].st.get(p); return { N: v.N, M: v.M, Mt: v.Mt || 0, V: v.V || 0 }; })), pG = { G: grav('G'), Q: grav('Q'), S: grav('S') };
+      const NN = (k, si) => pG[k][si].reduce((a, v) => a + v.N, 0), EE = (k, si) => pG[k][si].reduce((a, v, i) => a + v.M + v.N * (pie[si][i].x - xm), 0);
+      for (const k of ['G', 'Q', 'S']) w['l' + k] = secN.map((_, si) => NN(k, si) / w.L);
       w.cases = [];
       for (const c of comb) for (const d of ['X', 'Y']) {
         // määräävä paikka kuormalle: suurin momentti seinän alapäässä
-        let F = null, best = -1, as = false; sets(c, d).forEach((s, k) => { const f = s(wi), v = Math.abs(f.reduce((a, x, j) => a + x * z[j], 0)); if (v > best * (1 + 1e-9)) { best = v; F = f; as = k >= 2; } });
-        const sg = Math.sign(F.reduce((a, x, j) => a + x * z[j], 0)) || 1;   // voiman suunta seinän alusta loppuun, kun tuuli on + suuntaan
-        F = F.map(Math.abs);
+        const ib = w.f0 > 1 ? w.f0 - 1 : n; let best = -1, as = false, q = null; sets(c, d).forEach((s, k) => { const f = vaste(s, wi), v = Math.abs(f.sec[ib].M) + 1e-6 * Math.abs(f.sec[ib].V); if (v > best * (1 + 1e-9)) { best = v; q = f; as = k >= 2; } });
+        const sg = Math.sign(q.sec[ib].M) || 1;                           // voiman suunta seinän alusta loppuun, kun tuuli on + suuntaan
         const rows = secN.map((s, si) => {
-          const q = c.G * w.lG[si] + c.Q * w.lQ[si] + c.S * w.lS[si], N = q * w.L; let V = 0, M = 0;
-          for (let j = s.i; j <= n; j++) { V += F[j]; M += F[j] * (z[j] - s.z); }
-          const dq = 6 * M / w.L ** 2, qmax = q + dq, qmin = q - dq, x0 = qmin < 0 ? w.L * -qmin / (qmax - qmin) : 0, T = -Math.min(0, qmin) * x0 / 2;
-          const Ac = w.b * (w.L - x0), sc = (N + T) / Ac / 1e3, tau = 1.5 * V / Ac / 1e3, fv = fcvd(bet, sc);
-          const et = p.mat.e0 / 1e3 + s.l0 / 400, r = 1 - 2 * et / w.b, fi = Math.max(0, Math.min(r, 1.14 * r - .02 * s.l0 / w.b));
-          const nrd = fi * bet.fcdpl * 1e3 * w.b, muN = p.mat.mu * N;
-          const xj = w.w.joint / 1e3; let vj = 0;
+          const pc = pie[si]; if (!pc.length || (si < n && !has(w, si + 1)) || (si === n && w.f0 > 1)) return tyhja(s);
+          const su = (f) => c.G * f('G') + c.Q * f('Q') + c.S * f('S'), N = su(k => NN(k, si)), Mg = su(k => EE(k, si)), V = Math.abs(q.sec[si].V), M = Math.abs(q.sec[si].M) + Math.abs(Mg);
+          let t = jannitys(N, N, V, M, w.L, w.b, s.l0), ps = [];
+          if (si < n && pc.length && (pc.length > 1 || pc[0].L < w.L - 1e-6)) {     // aukollinen kerros: jokainen pieli erikseen
+            ps = pc.map((a, i) => { const f = q.sec[si].p.find(x => x.p === a || (x.p.a === a.a && x.p.j === a.j)) || { V: 0, M: 0, dN: 0 }, Ng = su(k => pG[k][si][i].N), mg = Math.max(Math.abs(su(k => pG[k][si][i].M)), Math.abs(su(k => pG[k][si][i].Mt))), m = f.M + mg, vv = f.V + Math.abs(su(k => pG[k][si][i].V)); return { a: w.flip > 0 ? a.a - w.t0 : w.t1 - a.b, L: a.L, N: Ng, dN: f.dN, V: vv, M: m, ...jannitys(Ng - f.dN, Ng + f.dN, vv, m, a.L, w.b, s.l0) }; });
+            const mx = k => ps.reduce((a, b) => b[k] > a[k] ? b : a), v = mx('uV');
+            t = { ...v, qmax: mx('qmax').qmax, qmin: Math.min(...ps.map(x => x.qmin)), T: mx('T').T, As: mx('As').As, uC: mx('uC').uC, nrd: mx('uC').nrd }; }
+          const muN = p.mat.mu * N, xj = w.w.joint / 1e3; let vj = 0;
           if (xj > 0 && xj < w.L) vj = V * (xj * w.b * (w.L - xj) / 2) / w.I;
-          return { ...s, q, N, V, M, e: N > 0 ? M / N : Infinity, qmax, qmin, x0, T, Lef: N > 0 ? Math.max(0, w.L - 2 * M / N) : 0, qef: N > 0 && 2 * M / N < w.L ? N / (w.L - 2 * M / N) : Infinity, sc, tau, fv, uV: fv ? tau / fv : 9.99, nrd, uC: nrd ? qmax / nrd : 9.99, tap: Math.max(0, V - muN), muN, vj, As: T / (p.mat.fyk / 1.15) * 1e3, uK: N > 0 ? M / (N * w.L / 2) : 9.99 };
+          return { ...s, q: N / w.L, N, V, M, e: N > 0 ? M / N : Infinity, qmax: t.qmax, qmin: t.qmin, x0: t.x0, T: t.T, Lef: N > 0 ? Math.max(0, w.L - 2 * M / N) : 0, qef: N > 0 && 2 * M / N < w.L ? N / (w.L - 2 * M / N) : Infinity, sc: t.sc, tau: t.tau, fv: t.fv, uV: t.uV, nrd: t.nrd, uC: t.uC, tap: Math.max(0, V - muN), muN, vj, As: t.As, uK: N > 0 ? M / (N * w.L / 2) : 9.99, p: ps };
         });
-        w.cases.push({ c, d, rows, as, sg });
+        const lin = q.lin.map(({ e, V, M }) => { const gq = k => g.pk[k].lin.get(e) || { V: 0, M: 0 }, gs = m => c.G * gq('G')[m] + c.Q * gq('Q')[m] + c.S * gq('S')[m], gl = { V: gs('V'), M: gs('M') }, j = e.j, fl = p.floors[j - 1], line = c.G * (fl.g * w.tr[j] + w.g * e.d) + (fl.t === 'S' ? c.S : c.Q) * fl.q * w.tr[j]; return { j, w: e.w, d: e.d, over: e.over, x: w.flip > 0 ? e.x1 - w.t0 : w.t1 - e.x2, V: V + gl.V + line * e.w / 2, M: M + gl.M + line * e.w ** 2 / 12, Vw: V }; });
+        w.cases.push({ c, d, rows, as, sg, lin });
       }
       const mrt = w.cases.filter(x => x.c.t === 'MRT'), pick = f => { let b = null; for (const x of mrt) for (const r of x.rows) if (!b || f(r) > b.v) b = { v: f(r), c: x.c.n, d: x.d, r }; return b; };
-      const base = f => { let b = null; for (const x of mrt) { const r = x.rows[n]; if (!b || f(r) > b.v) b = { v: f(r), c: x.c.n, d: x.d, r }; } return b; };
+      const ib = w.f0 > 1 ? w.f0 - 1 : n, base = f => { let b = null; for (const x of mrt) { const r = x.rows[ib]; if (!b || f(r) > b.v) b = { v: f(r), c: x.c.n, d: x.d, r }; } return b; };
       w.gov = { V: base(r => r.V), M: base(r => r.M), N: base(r => r.N), qmax: base(r => r.qmax), qmin: base(r => -r.qmin), K: base(r => r.uK), qef: base(r => r.qef), uV: pick(r => r.uV), uC: pick(r => r.uC), T: pick(r => r.T), tap: pick(r => r.tap), vj: pick(r => r.vj * (r.i ? r.l0 : 1)) };
       // KRT ominaisyhdistelmän vaakakuormat perustukselle
-      const krt = w.cases.filter(x => x.c.t === 'KRT'); w.kV = Math.max(0, ...krt.map(x => x.rows[n].V)); w.kM = Math.max(0, ...krt.map(x => x.rows[n].M));
-      const ks = krt.map(x => x.rows[n]); w.kE = Math.max(0, ...ks.map(r => r.N > 0 ? r.M / r.N / w.L : Infinity));   // KRT e/L
+      const krt = w.cases.filter(x => x.c.t === 'KRT'); w.kV = Math.max(0, ...krt.map(x => x.rows[ib].V)); w.kM = Math.max(0, ...krt.map(x => x.rows[ib].M));
+      const ks = krt.map(x => x.rows[ib]); w.kE = Math.max(0, ...ks.map(r => r.N > 0 ? r.M / r.N / w.L : Infinity));   // KRT e/L
       w.Asv = 2 * w.w.b; w.Ash = w.w.b;                                   // vähimmäisraudoitus mm²/m: 0,002Ac ja 0,001Ac
       const pr = PALO[p.mat.rei]; w.palo = pr ? { t1: pr[0], a1: pr[1], t2: pr[2], a2: pr[3], ok1: w.w.b >= pr[0], ok2: w.w.b >= pr[2] } : null;
       w.ok = w.gov.uV.v <= 1 && w.gov.uC.v <= 1;
       w.tie = w.gov.T.v > .05 || w.gov.tap.v > .05;
     });
     // --- välipohjalevyt: levy on vaakasuuntainen palkki, kuorma tasan leveydelle, tukina seinien reaktiot ---
-    const diaDir = d => {
+    // seinän osuus tason j kuormasta (1 kN) epäkeskisyyksillä ±e; kerroksittaisessa mallissa todellisesta kuormituksesta
+    const jaot = {}; if (glob) for (const d of ['X', 'Y']) { const c = comb.filter(c => c.t === 'MRT').reduce((a, b) => !a || Fh(b, d).reduce((x, y) => x + y, 0) > Fh(a, d).reduce((x, y) => x + y, 0) ? b : a, null) || comb[0], F = Fh(c, d);
+      const r = [1, -1].map(k => { const q = Rs([[F, k * eo[d]]], d), o = walls.map(() => lev.map(() => 0)); for (const g of gr) { const u = q.u(g), f = g.F.Kc.map(x => x.reduce((a, v, i) => a + v * u[i], 0)); for (let j = 1; j <= n; j++) { let t = g.ix.filter(i => has(walls[i], j)); if (!t.length) t = g.ix.filter(i => has(walls[i], j + 1)); const LL = t.reduce((a, i) => a + walls[i].L, 0); for (const i of t) o[i][j] = walls[i].flip * f[j - glob.l0] * walls[i].L / LL / F[j]; } } return o; });
+      jaot[d] = lev.map((_, j) => r.map(o => walls.map((_, i) => o[i][j]))); 
+      const q = Rs([[F, 0]], d), tot = F.reduce((a, b) => a + b, 0); walls.forEach((w, i) => { if (w.f0 === 1) { const v = vaste(q, i).sec; w['s' + d] = (hp > 1e-6 ? v[n].V : v[0].V + F[0] * sh[d][i]) / tot; } else w['s' + d] = vaste(q, i).sec[w.f0 - 1].V / tot; }); }
+    const diaDir = (d, SE) => {
       const X_ = d === 'Y', len = X_ ? bm : dm, dep = X_ ? dm : bm, o = X_ ? p.geo.x0 / 1e3 : p.geo.y0 / 1e3, ax = X_ ? 'x' : 'y';
       const NS = 200, xs = [...Array(NS + 1).keys()].map(i => o + len * i / NS);
-      const res = shE[d].map((s, k) => {
+      const res = SE.map((s, k) => {
         const e = (k ? -1 : 1) * (X_ ? ex : ey), V = [], M = [], N = [];
         for (const x of xs) {                                             // leikkauksen alkupuolen tasapaino, H = 1 kN
           const u = x - o, sl = 12 * e / len ** 3, q0 = 1 / len - sl * len / 2;
@@ -305,16 +476,16 @@ const Laskenta = (() => {
       });
       return { k: ['T', 'Mm', 'Vm'].reduce((a, q) => ({ ...a, [q]: Math.max(...res.map(r => r[q])) }), {}), con: walls.map((_, i) => Math.max(...res.map(r => r.con[i]))), res };
     };
-    const dU = { X: diaDir('X'), Y: diaDir('Y') }, fyd = p.mat.fyk / 1.15 / 1e3, dia = [];
+    const dUs = glob ? lev.map((_, j) => j ? { X: diaDir('X', jaot.X[j]), Y: diaDir('Y', jaot.Y[j]) } : null) : null, dU = dUs ? dUs[1] : { X: diaDir('X', shE.X), Y: diaDir('Y', shE.Y) }, fyd = p.mat.fyk / 1.15 / 1e3, dia = [];
     // Raudoituslinjat: reunat (rengas) ja seinälinjat (kokoojateräs). Laatan leikkausvuo jakautuu tasan linjalle, seinä ottaa sen omalla pituudellaan.
     const x0 = p.geo.x0 / 1e3, y0 = p.geo.y0 / 1e3, lines = [];
     walls.forEach((w, i) => { const o = Math.abs(w.c) > .98 ? 'X' : Math.abs(w.s) > .98 ? 'Y' : null; if (!o) return;
       const at = o === 'X' ? w.y : w.x, len = o === 'X' ? bm : dm, st = o === 'X' ? x0 : y0, a = Math.min(w[o === 'X' ? 'x1' : 'y1'], w[o === 'X' ? 'x2' : 'y2']) - st;
       const g = lines.find(g => g.o === o && Math.abs(g.at - at) < .3); const it = { i, a, b: a + w.L, f: o === 'X' ? w.c : w.s };
       if (g) g.w.push(it); else lines.push({ o, at, len, w: [it] }); });
-    for (const g of lines) { const lo = g.o === 'X' ? y0 : x0, hi = lo + (g.o === 'X' ? dm : bm); g.edge = g.at - lo < .6 ? 0 : hi - g.at < .6 ? 1 : null; g.u = {};
-      for (const d of ['X', 'Y']) { let m = 0; for (const sh of shE[d]) { const R = g.w.map(q => sh[q.i] * Math.sign(q.f)), S = R.reduce((a, b) => a + b, 0);
-        for (let k = 0; k <= 200; k++) { const u = g.len * k / 200; let v = S * u / g.len; g.w.forEach((q, j) => { v -= R[j] * Math.max(0, Math.min(1, (u - q.a) / (q.b - q.a))); }); m = Math.max(m, Math.abs(v)); } } g.u[d] = m; } }
+    for (const g of lines) { const lo = g.o === 'X' ? y0 : x0, hi = lo + (g.o === 'X' ? dm : bm); g.edge = g.at - lo < .6 ? 0 : hi - g.at < .6 ? 1 : null; const uu = E2 => { const o = {};
+      for (const d of ['X', 'Y']) { let m = 0; for (const sh of E2[d]) { const R = g.w.map(q => sh[q.i] * Math.sign(q.f)), S = R.reduce((a, b) => a + b, 0);
+        for (let k = 0; k <= 200; k++) { const u = g.len * k / 200; let v = S * u / g.len; g.w.forEach((q, j) => { v -= R[j] * Math.max(0, Math.min(1, (u - q.a) / (q.b - q.a))); }); m = Math.max(m, Math.abs(v)); } } o[d] = m; } return o; }; g.us = glob ? lev.map((_, j) => j ? uu({ X: jaot.X[j], Y: jaot.Y[j] }) : null) : null; g.u = g.us ? g.us[1] : uu(shE); }
     lines.sort((a, b) => (a.o < b.o ? -1 : a.o > b.o ? 1 : a.at - b.at));
     const Amin = 70 / (p.mat.fyk / 1e3);
     for (let i = 1; i <= n; i++) {
@@ -322,11 +493,11 @@ const Laskenta = (() => {
       for (const d of ['X', 'Y']) { let H = 0, cn = '';
         const tf = Math.min(1, Math.max(2 / 3, 2 / Math.sqrt(h[i - 1]))) * Math.sqrt(.5 * (1 + 1 / m[d])) / 200;   // EC2 5.2(6): l = kerroskorkeus
         for (const c of comb.filter(c => c.t === 'MRT')) { const f = l => c.G * l.G + c.Q * l.Q + c.S * l.S, Na = lev.slice(i + 1).reduce((a, l) => a + f(l), 0), Nb = Na + f(lev[i]);
-          const v = amp(c, d) * (tf * (i === n ? Nb : (Na + Nb) / 2) + c.W * Wl[d][i]); if (v > H) { H = v; cn = c.n; } }
-        const u = dU[d], ci = u.con.indexOf(Math.max(...u.con)); row[d] = { H, c: cn, M: H * u.k.Mm, v: H * u.k.Vm, T: H * u.k.T, con: H * u.con[ci], w: walls[ci].name };
+          const v = amp(c, d) * (tf * (i === n ? Nb : (Na + Nb) / 2) + c.W * Wl[d][i]) + gE(c) * Es[d][i]; if (v > H) { H = v; cn = c.n; } }
+        const u = (dUs ? dUs[i] : dU)[d], ci = u.con.indexOf(Math.max(...u.con)); row[d] = { H, c: cn, M: H * u.k.Mm, v: H * u.k.Vm, T: H * u.k.T, con: H * u.con[ci], w: walls[ci].name };
         if (row[d].T > row.T) row.T = row[d].T; }
-      row.min = row.T * 1.15 <= 70; row.As = Math.max(row.T / fyd, 70 / (p.mat.fyk / 1e3)); row.con = walls.map((w, j) => Math.max(row.X.H * dU.X.con[j], row.Y.H * dU.Y.con[j]));
-      const col = g => Math.max(row.X.H * g.u.X, row.Y.H * g.u.Y);        // kN
+      row.min = row.T * 1.15 <= 70; row.As = Math.max(row.T / fyd, 70 / (p.mat.fyk / 1e3)); const D = dUs ? dUs[i] : dU; row.con = walls.map((w, j) => Math.max(row.X.H * D.X.con[j], row.Y.H * D.Y.con[j]));
+      const col = g => { const u = g.us ? g.us[i] : g.u; return Math.max(row.X.H * u.X, row.Y.H * u.Y); };        // kN
       row.edge = { X: [0, 1], Y: [0, 1] }; for (const o of ['X', 'Y']) row.edge[o] = [0, 1].map(e => { const g = lines.find(g => g.o === o && g.edge === e), Tc = row[o === 'X' ? 'Y' : 'X'].T, K = g ? col(g) : 0, F = Math.max(Tc, K); return { Tc, K, F, As: Math.max(F / fyd, Amin) }; });
       row.line = lines.map(g => ({ F: col(g), As: Math.max(col(g) / fyd, Amin) }));
       row.As = Math.max(row.As, ...['X', 'Y'].flatMap(o => row.edge[o].map(e => e.As)));
@@ -337,12 +508,15 @@ const Laskenta = (() => {
     const bx0 = p.geo.x0, by0 = p.geo.y0, bx1 = bx0 + p.geo.bx, by1 = by0 + p.geo.by, tol = 50;
     const out = p.walls.filter(w => Math.min(w.x1, w.x2) < bx0 - tol || Math.max(w.x1, w.x2) > bx1 + tol || Math.min(w.y1, w.y2) < by0 - tol || Math.max(w.y1, w.y2) > by1 + tol).map(w => w.name);
     if (out.length) warn.push(`Rakennuksen ääriviivan ulkopuolella on seiniä: ${out.join(', ')}. Tarkista leveys, syvyys ja origo, koska ne määräävät tuulikuorman ja epäkeskisyyden.`);
-    const at = S(w => w.trib * w.L);
-    if (at > 1.1 * A) warn.push(`Seinien kuormitusalat ovat yhteensä ${at.toFixed(0)} m², mutta kerrosala on ${A.toFixed(0)} m². Tasokuormia lasketaan seinille liikaa. Se on puristuksen kannalta varmalla puolella, mutta voi peittää vedon ja kaatumisen. Tarkista kuormitusleveydet.`);
+    const ats = lev.map((_, j) => j ? S(w => has(w, j) ? w.tr[j] * w.L : 0) : 0), at = Math.max(...ats);
+    if (at > 1.05 * A) warn.push(`Seinien kuormitusalat ovat yhteensä ${at.toFixed(0)} m², mutta kerrosala on ${A.toFixed(0)} m². Tasokuormia lasketaan seinille liikaa. Se on puristuksen kannalta varmalla puolella, mutta voi peittää vedon ja kaatumisen. Tarkista kuormitusleveydet.`);
     for (const w of walls) if (w.w.joint >= w.L * 1e3) warn.push(`Seinä ${w.name.replace(/^Seinä /, '')}: pystysauma on seinän ulkopuolella, joten sitä ei lasketa.`);
+    for (const t of siirrot) warn.push(`Seinä ${t.w.name} alkaa kerroksesta ${p.floors[t.j - 1].n}, eikä sen alla ole samansuuntaista seinää. Kuorma ${(t.G + t.Q + t.S).toFixed(0)} kN (ominaisarvo) ja seinän momentti pitää siirtää alapuolisille rakenteille. Siirtorakennetta ei lasketa, eikä kuorma ole mukana perustuskuormissa.`);
+    for (const w of walls) if (w.op.length && (w.w.k !== 1)) warn.push(`Seinä ${w.name}: aukot on annettu mitoilla, mutta jäykkyyskerroin k* on ${String(w.w.k).replace('.', ',')}. Aukkojen vaikutus lasketaan silloin kahteen kertaan.`);
+    if (ng && (bal.X || bal.Y)) warn.push(`Maanpaine on toispuoleinen ${[bal.X && 'X', bal.Y && 'Y'].filter(Boolean).join('- ja ')}-suunnassa. Se on lisätty jäykistäville seinille vaakavoimana.`);
     const nMRT = comb.filter(c => c.t === 'MRT').length; if (!nMRT) warn.push('Kuormitusyhdistelmissä ei ole yhtään murtorajatilan yhdistelmää.');
     const comboSum = comb.map(c => ({ n: c.n, t: c.t, Fx: Fh(c, 'X').reduce((a, b) => a + b, 0), Fy: Fh(c, 'Y').reduce((a, b) => a + b, 0), N: NEd(c), ax: amp(c, 'X'), ay: amp(c, 'Y') }));
-    return { err, warn, bet, walls, X, Y, cx, cy, J, kxx, kyy, lev, z, H, sum, Wk, th, ah, m, sec, FV, disp, comb, comboSum, secN, sh, at, n, Ic, wz, Wl, sn, hb: sumQt, asym, dia, dU, lines };
+    return { err, warn, bet, walls, X: RX, Y: RY, mat, span, auto, siirrot, soil: { ...so, ng, zg, ep, Ep, bal, Es }, cov, ats, gE, h, z, cx, cy, J, kxx, kyy, lev, z, H, sum, Wk, th, ah, m, sec, FV, disp, comb, comboSum, secN, sh, at, n, Ic, wz, Wl, sn, hb: sumQt, asym, dia, dU, lines };
   }
   return { calc, betoni, qp, tuuli, lumi, voimakerroin };
 })();
@@ -356,15 +530,20 @@ const num=s=>{const t=String(s).replace(/[\s\u00a0\u202f]/g,'').replace(/[−–
 const TABS=[['runko','Runko'],['malli','3D-malli'],['lahtotiedot','Lähtötiedot'],['seinat','Seinät'],['voimasuureet','Seinän voimasuureet'],['valipohjat','Välipohjat'],['perustukset','Perustuskuormat'],['perusteet','Laskentaperusteet']];
 const PAIKAT=Object.entries({Alahärmä:2,Eno:2.65,Espoo:2.7,Forssa:2.4,Hamina:2.75,Heinola:2.5,Helsinki:2.5,Hyvinkää:2.75,Hämeenlinna:2.5,Iisalmi:2.6,Ilomantsi:2.75,Imatra:2.75,Ivalo:2.5,Joensuu:2.55,Jyväskylä:2.5,Järvenpää:2.75,Kajaani:2.95,Kankaanpää:2.5,Karjaa:2.75,Kauhajoki:2.5,Kemi:2.95,Kemijärvi:2.75,Kerava:2.75,Kiiminki:2.5,Kokkola:2,Kotka:2.6,Kouvola:2.6,Kuhmo:2.95,Kuopio:2.5,Kuusamo:3.2,Lahti:2.6,Lappeenranta:2.75,Lieksa:2.75,Lohja:2.75,Loimaa:2.05,Lokka:3,Maarianhamina:2,Mikkeli:2.5,Naantali:2.4,Nurmes:2.75,Oulu:2.4,Pieksämäki:2.5,Pietarsaari:2,Pori:2,Porvoo:2.5,Pudasjärvi:2.8,Raahe:2.1,Raasepori:2.5,Ranua:3,Rauma:2,Riihimäki:2.75,Rovaniemi:2.95,Salo:2.75,Savonlinna:2.5,Seinäjoki:2.3,Sodankylä:2.8,Suomussalmi:3,Tampere:2.5,Tornio:3,Turku:2.5,Uusikaupunki:2.05,Vaasa:2,Valkeakoski:2.4,Vammala:2.15,Vantaa:2.65,Varkaus:2.5,Ylivieska:2,Äänekoski:2.5}); // sk luettu asetuksen 6/16 kartasta
 const TC=[['0','0: avomeri tai merelle avoin rannikko'],['I','I: järvi tai tasainen, esteetön alue'],['II','II: matala kasvillisuus, erillisiä esteitä'],['III','III: esikaupunki, kylä tai metsä'],['IV','IV: kaupunkikeskusta, yli 15 % rakennuksia, keskikorkeus yli 15 m']];
-const SAMPLE=$('sample').textContent,KEY='jaykistys-v1';
-let p=JSON.parse(SAMPLE),sel=14,comboI=-1,fl=-1,R,hist=[],tab='runko';
+const SAMPLE=$('sample').textContent,KEY='jaykistys-v1',fresh=()=>migrate(JSON.parse(SAMPLE));
+let p,sel=14,comboI=-1,fl=-1,R,hist=[],tab='runko';
+// Uudet kentät oletuksineen: vanha projektitiedosto avautuu ja antaa samat tulokset kuin ennen
+const LISA={mat:{rei:0,dist:0,klin:.5},slab:{span:'A',auto:0},soil:{nb:0,gam:18,K0:.5,q:10,gw:0,x0:1,x1:1,y0:1,y1:1}},WALL={f0:1,f1:0,tm:0,op:[]};
+const norm=q=>{for(const w of q.walls||[])for(const k in WALL)if(w[k]===undefined)w[k]=k==='op'?[]:WALL[k];return q};
 $('nav').innerHTML=TABS.map(([i,n])=>`<a href="#${i}" data-t="${i}">${n}</a>`).join('');
 const say=t=>{$('say').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('say').textContent='',4000)};
-const migrate=q=>{if(q&&typeof q==='object'){if(q.wind&&typeof q.wind==='object')q.wind={mode:'k',tc:'III',vb:21,cscd:1,meth:'max',asym:1,...q.wind};if(q.mat&&typeof q.mat==='object')q.mat={rei:0,...q.mat};q.snow={mode:'k',place:'',sk:2.5,ce:1,slope:0,este:0,...(q.snow&&typeof q.snow==='object'?q.snow:{})}}if(q&&typeof q==='object')q.slab={span:'A',...(q.slab&&typeof q.slab==='object'?q.slab:{})};return q};
+const migrate=q=>{if(q&&typeof q==='object'){if(q.wind&&typeof q.wind==='object')q.wind={mode:'k',tc:'III',vb:21,cscd:1,meth:'max',asym:1,...q.wind};for(const k in LISA)if(k!=='mat'||(q.mat&&typeof q.mat==='object'))q[k]={...LISA[k],...(q[k]&&typeof q[k]==='object'?q[k]:{})};if(Array.isArray(q.walls))norm(q);q.snow={mode:'k',place:'',sk:2.5,ce:1,slope:0,este:0,...(q.snow&&typeof q.snow==='object'?q.snow:{})}}return q};
 const valid=q=>q&&q.v===1&&['info','geo','wind','mat'].every(k=>q[k]&&typeof q[k]==='object')&&['types','other','floors','walls','combos'].every(k=>Array.isArray(q[k]))
  &&Object.values(q.geo).concat(Object.values(q.mat),['x','y','vb','cscd','asym'].map(k=>q.wind[k]),['sk','ce','slope','este'].map(k=>q.snow[k])).every(Number.isFinite)&&TC.some(t=>t[0]===q.wind.tc)&&['max','cf','cp'].includes(q.wind.meth)&&['A','X','Y'].includes(q.slab.span)&&Object.keys(JSON.parse(SAMPLE).geo).every(k=>k in q.geo)&&Object.keys(JSON.parse(SAMPLE).mat).every(k=>k in q.mat)
  &&q.floors.every(f=>[f.h,f.g,f.q].every(Number.isFinite))&&q.types.every(t=>Number.isFinite(t.g))&&q.other.every(o=>Number.isFinite(o.g)&&Number.isFinite(o.jm))&&q.combos.every(c=>[c.G,c.Q,c.S,c.W].every(Number.isFinite))
- &&q.walls.every(w=>['id','x1','y1','x2','y2','b','trib','ehja','k','joint'].every(k=>Number.isFinite(w[k])));
+ &&Object.keys(LISA).every(k=>Object.entries(LISA[k]).every(([a,v])=>typeof v==='number'?Number.isFinite(q[k][a]):typeof q[k][a]==='string'))
+ &&q.walls.every(w=>Array.isArray(w.op)&&w.op.every(o=>o&&['x','w','h','s','f0','f1'].every(k=>Number.isFinite(o[k])))&&['f0','f1','tm','id','x1','y1','x2','y2','b','trib','ehja','k','joint'].every(k=>Number.isFinite(w[k])));
+p=fresh();
 const push=()=>{hist.push(JSON.stringify(p));if(hist.length>60)hist.shift()};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({p,sel}))}catch{}};
 // ---- syöttökentät: data-p = polku, esim. geo.bx
@@ -377,21 +556,31 @@ const S=(a,o,n)=>`<label class="f t w"><span>${n}</span>${O(a,o,n.replace(/<[^>]
 const act=(a,n,x='')=>`<button data-a="${a}" ${x}>${n}</button>`,del=(k,i,n)=>`<button data-a="del" data-k="${k}" data-i="${i}" aria-label="Poista ${esc(n)}">Poista</button>`;
 const tbl=(h,r,l=[])=>`<div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${l.includes(i)?' class="l"':''}>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
 const td=(...c)=>c.map(x=>`<td>${x}</td>`).join('');
+// ---- kerrosvälit, aukot ja kuormitusleveydet
+const AUK=['Seinä','Etäisyys alusta mm','Leveys mm','Korkeus mm','Alareuna mm','Alin kerros','Ylin kerros',''];
+const nid=h=>h.replace(/ id="[^"]*"/,''),flo=(a,top,lab)=>nid(O(a,[...(top?[[0,'ylin']]:[]),...p.floors.map((f,i)=>[i+1,f.n||i+1])],lab));
+const f0In=i=>flo(`walls.${i}.f0`,0,p.walls[i].name+' alin kerros'),f1In=i=>flo(`walls.${i}.f1`,1,p.walls[i].name+' ylin kerros');
+const aukRow=(w,i,k,nm=1)=>`<tr>${td(...(nm?[esc(w.name)]:[]),...['x','w','h','s'].map(q=>nid(I(`walls.${i}.op.${k}.${q}`,`${w.name} aukko ${k+1} ${q}`))),flo(`walls.${i}.op.${k}.f0`,0,'Aukon alin kerros'),flo(`walls.${i}.op.${k}.f1`,1,'Aukon ylin kerros'),`<button data-a="delop" data-i="${i}" data-o="${k}" aria-label="Poista aukko ${k+1}, ${esc(w.name)}">Poista</button>`)}</tr>`;
+const tribIn=(w,i)=>p.slab.auto&&!w.tm?`<span data-tr="${w.id}">–</span>`:I(`walls.${i}.trib`,w.name+' kuormitusleveys');
+const laattaIn=()=>`<div class="row" style="margin-bottom:10px"><label class="row"><span>Kuormitusleveydet</span>${nid(O('slab.auto',[[0,'Syötetään käsin'],[1,'Lasketaan laattojen suunnasta']],'Kuormitusleveydet'))}</label>${p.slab.auto?`<label class="row"><span>Laattojen suunta</span>${nid(O('slab.span',[['A','Automaattinen'],['X','X'],['Y','Y']],'Laattojen suunta'))}</label>`:''}<span class="mut" data-cov></span></div>`;
+const maaIn=()=>`<div><h3>Kellari ja maanpaine</h3><div class="two"><div>${S('soil.nb',[[0,'Ei kellaria'],...p.floors.slice(0,-1).map((f,i)=>[i+1,`${i+1}, maanpinta kerroksen ${f.n} yläpinnassa`])],'Maanalaisia kerroksia')}${p.soil.nb?F('soil.gam','Maan tilavuuspaino','kN/m³')+F('soil.K0','Lepopainekerroin K<sub>0</sub>')+F('soil.q','Pintakuorma','kN/m²')+F('soil.gw','Pohjavesi anturan yläpinnasta','m'):''}</div>${p.soil.nb?`<div>${[['x0','Vasen sivu'],['x1','Oikea sivu'],['y0','Alasivu'],['y1','Yläsivu']].map(([k,n])=>S('soil.'+k,[[1,'Maata vasten'],[0,'Avoin']],n)).join('')}<p class="mut">Jos vastakkaisista sivuista vain toinen on maata vasten, paineen resultantti siirtyy jäykistäville seinille.</p></div>`:''}</div></div>`;
 function inputs(){
  const nf=p.floors.length;
  $('lahtotiedot').innerHTML=`<div class="two"><div><h3>Kohde</h3>${['kohde|Kohde','tekija|Tekijä','pvm|Päiväys'].map(x=>{const[k,n]=x.split('|');return`<label class="f t"><span>${n}</span>${T('info.'+k,n)}</label>`}).join('')}
- <h3 style="margin-top:16px">Rakennus</h3>${F('geo.bx','Leveys X-suunnassa','mm')}${F('geo.by','Syvyys Y-suunnassa','mm')}${F('geo.x0','Vasemman alanurkan X','mm')}${F('geo.y0','Vasemman alanurkan Y','mm')}${F('geo.area','Kerrosala','m²')}${F('geo.plinth','Sokkelin korkeus','mm')}${F('geo.parapet','Räystään ylitys','mm')}${F('geo.gbase','Alapohjan omapaino seinille','kN/m²')} <h3 style="margin-top:16px">Materiaalit ja rajat</h3>${F('mat.fck','Betonin lieriölujuus f<sub>ck</sub>','MPa')}${F('mat.gc','Betonin osavarmuus γ<sub>c</sub>')}${F('mat.fyk','Raudoitus f<sub>yk</sub>','MPa')}${F('mat.kfi','Kuormakerroin K<sub>FI</sub>')}${F('mat.mu','Vaakasauman kitka µ')}${F('mat.e0','Tasokuorman epäkeskisyys seinällä','mm')}${F('mat.halk','Jäykkyyden osuus (1 = halkeilematon)')}${F('mat.dlim','Siirtymäraja H / …')}${S('mat.rei',[['0','Ei tarkisteta'],...[30,60,90,120,180,240].map(x=>[x,'REI '+x])],'Seinien paloluokka')}</div>
+ <h3 style="margin-top:16px">Rakennus</h3>${F('geo.bx','Leveys X-suunnassa','mm')}${F('geo.by','Syvyys Y-suunnassa','mm')}${F('geo.x0','Vasemman alanurkan X','mm')}${F('geo.y0','Vasemman alanurkan Y','mm')}${F('geo.area','Kerrosala','m²')}${F('geo.plinth','Sokkelin korkeus','mm')}${F('geo.parapet','Räystään ylitys','mm')}${F('geo.gbase','Alapohjan omapaino seinille','kN/m²')} <h3 style="margin-top:16px">Materiaalit ja rajat</h3>${F('mat.fck','Betonin lieriölujuus f<sub>ck</sub>','MPa')}${F('mat.gc','Betonin osavarmuus γ<sub>c</sub>')}${F('mat.fyk','Raudoitus f<sub>yk</sub>','MPa')}${F('mat.kfi','Kuormakerroin K<sub>FI</sub>')}${F('mat.mu','Vaakasauman kitka µ')}${F('mat.e0','Tasokuorman epäkeskisyys seinällä','mm')}${F('mat.halk','Jäykkyyden osuus (1 = halkeilematon)')}${F('mat.dlim','Siirtymäraja H / …')}${S('mat.dist',[['0','Automaattinen'],['1','Aina kerroksittain']],'Vaakavoiman jako')}${F('mat.klin','Aukkopalkkien taivutusjäykkyyden osuus')}${S('mat.rei',[['0','Ei tarkisteta'],...[30,60,90,120,180,240].map(x=>[x,'REI '+x])],'Seinien paloluokka')}</div>
  <div><h3>Tuulikuorma</h3>${S('wind.mode',[['n','Lasketaan maastoluokasta'],['k','Syötetään käsin']],'Laskentatapa')}${p.wind.mode==='n'?S('wind.tc',TC,'Maastoluokka')+S('wind.meth',[['max','Suurempi menetelmistä'],['cf','Voimakerroin c_f'],['cp','Pintapaineet c_pe']],'Kokonaisvoima')+F('wind.vb','Tuulennopeuden perusarvo v<sub>b,0</sub>','m/s')+F('wind.cscd','Rakennekerroin c<sub>s</sub>c<sub>d</sub>'):F('wind.x','Tuuli X-suuntaan (imu + paine)','kN/m²')+F('wind.y','Tuuli Y-suuntaan (imu + paine)','kN/m²')}${S('wind.asym',[['1','Mukana'],['0','Ei mukana']],'Epäsymmetrinen tuuli (vääntö)')}${F('geo.ecc','Vaakakuorman lisäepäkeskisyys','% sivusta')}
  <h3 style="margin-top:16px">Katon lumikuorma</h3>${S('snow.mode',[['n','Lasketaan sijainnista'],['k','Syötetään kerrostaulukkoon']],'Laskentatapa')}${p.snow.mode==='n'?S('snow.place',[['','Oma arvo kartasta'],...PAIKAT.map(([n,v])=>[n,`${n}, ${fmt(v,2)}`])],'Paikkakunta')+F('snow.sk','Maanpinnan lumikuorma s<sub>k</sub>','kN/m²')+S('snow.ce',[['0.8','Tuulinen, 0,8'],['1','Normaali, 1,0'],['1.2','Suojaisa, 1,2']],'Tuulensuojaisuus C<sub>e</sub>')+F('snow.slope','Katon kaltevuus','°')+S('snow.este',[['0','Ei'],['1','On']],'Lumieste tai kaide')+'<div id="snowout"></div>':''}</div></div>
  <div id="windout"></div>
+ ${maaIn()}
  <div><h3>Kerrokset ylhäältä alas</h3><p class="mut">Kuormat kuuluvat kerroksen kattotasoon. Lumi erotetaan hyötykuormasta, koska yhdistelykertoimet eroavat.</p>${tbl(['Kerros','Korkeus mm','Omapaino g<sub>k</sub> kN/m²','Muuttuva q<sub>k</sub> kN/m²','Kuorman laji',''],[...p.floors.keys()].reverse().map(i=>`<tr>${td(T(`floors.${i}.n`,'Kerroksen nimi','nm'),I(`floors.${i}.h`,'Kerroskorkeus'),I(`floors.${i}.g`,'Tason omapaino'),p.snow.mode==='n'&&p.floors[i].t==='S'?'<span data-sq>–</span>':I(`floors.${i}.q`,'Muuttuva kuorma'),O(`floors.${i}.t`,[['Q','Hyöty'],['S','Lumi']],'Kuorman laji'),del('floors',i,p.floors[i].n))}</tr>`),[4])}<div class="row" style="margin-top:8px">${act('addfloor','Lisää kerros')}<span class="mut">${nf} kerrosta</span></div></div>
  <div class="two"><div><h3>Seinärakenteet</h3>${tbl(['Tunnus','Paino kN/m²',''],p.types.map((t,i)=>`<tr>${td(T(`types.${i}.id`,'Tunnus'),I(`types.${i}.g`,'Paino'),del('types',i,t.id))}</tr>`))}<div style="margin-top:8px">${act('addtype','Lisää rakenne')}</div></div>
  <div><h3>Ei-jäykistävät seinät</h3><p class="mut">Paino vaikuttaa rungon vinousvoimaan ja stabiliteettiin.</p>${tbl(['Nimi','Paino kN/m²','Pituus m/krs',''],p.other.map((t,i)=>`<tr>${td(T(`other.${i}.n`,'Nimi'),I(`other.${i}.g`,'Paino'),I(`other.${i}.jm`,'Pituus'),del('other',i,t.n))}</tr>`))}<div style="margin-top:8px">${act('addother','Lisää seinä')}</div></div></div>
  <div><h3>Kuormitusyhdistelmät</h3><p class="mut">Oletukset: SFS-EN 1990 ja Suomen kansallinen liite, asuintilat, lumi s<sub>k</sub> &lt; 2,75 kN/m². K<sub>FI</sub> kertoo murtorajatilan epäedulliset kuormat.</p>${tbl(['Nimi','Rajatila','Omapaino','Hyöty','Lumi','Tuuli',''],p.combos.map((c,i)=>`<tr>${td(T(`combos.${i}.n`,'Nimi','nm cn'),O(`combos.${i}.t`,[['MRT','MRT'],['KRT','KRT']],'Rajatila'),...['G','Q','S','W'].map(k=>I(`combos.${i}.${k}`,k)),del('combos',i,c.n))}</tr>`))}<div style="margin-top:8px">${act('addcombo','Lisää yhdistelmä')}</div></div>
  <div class="row">${act('blank','Tyhjennä uudeksi projektiksi')}${act('sample','Palauta esimerkkikohde')}</div>`;
  const ty=p.types.map(t=>[t.id,t.id]);
- $('seinat').innerHTML=`<div><h2>Jäykistävät seinät</h2><p class="mut" style="margin-top:8px">Koordinaatit ovat seinän keskilinjalla. Jäykkyyskerroin k* pienentää seinän jäykkyyttä aukkojen vuoksi. Ehjä osuus pienentää omapainoa. Pystysauman etäisyys 0 tarkoittaa, ettei saumaa ole.</p>
- ${tbl(['Nimi','Alku X mm','Alku Y mm','Loppu X mm','Loppu Y mm','Paksuus mm','Rakenne','Kuormitus&shy;leveys mm','Ehjä osuus %','k*','Pystysauma alusta mm',''],p.walls.map((w,i)=>`<tr>${td(T(`walls.${i}.name`,'Nimi','nm'),...['x1','y1','x2','y2','b'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],'Rakenne'),...['trib','ehja','k','joint'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),del('walls',i,w.name))}</tr>`))}<div style="margin-top:8px">${act('addwall','Lisää seinä')}</div></div>
+ $('seinat').innerHTML=`<div><h2>Jäykistävät seinät</h2><p class="mut" style="margin-top:8px">Koordinaatit ovat seinän keskilinjalla. Aukot voi antaa mitoilla alla olevaan taulukkoon. Silloin jäykkyys, omapaino ja aukkopalkkien voimat lasketaan niistä, eikä k*- ja ehjä osuus -kenttiä tarvita. Pystysauman etäisyys 0 tarkoittaa, ettei saumaa ole.</p>${laattaIn()}
+ ${tbl(['Nimi','Alku X mm','Alku Y mm','Loppu X mm','Loppu Y mm','Paksuus mm','Rakenne','Kuormitus&shy;leveys mm','Alin kerros','Ylin kerros','Ehjä osuus %','k*','Pystysauma alusta mm',''],p.walls.map((w,i)=>`<tr>${td(T(`walls.${i}.name`,'Nimi','nm'),...['x1','y1','x2','y2','b'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],'Rakenne'),tribIn(w,i),f0In(i),f1In(i),w.op.length?'aukoista':I(`walls.${i}.ehja`,w.name+' ehjä osuus'),...['k','joint'].map(k=>I(`walls.${i}.${k}`,w.name+' '+k)),del('walls',i,w.name))}</tr>`))}<div style="margin-top:8px">${act('addwall','Lisää seinä')}</div></div>
+ <div><h3>Aukot</h3><p class="mut">Etäisyys mitataan seinän alkupisteestä aukon lähempään reunaan. Alareuna on korkeus lattiasta, ovella 0.</p>${p.walls.some(w=>w.op.length)?tbl(AUK,p.walls.flatMap((w,i)=>w.op.map((o,k)=>aukRow(w,i,k))),[0]):'<p>Aukkoja ei ole annettu.</p>'}<div class="row" style="margin-top:8px"><select id="opw" aria-label="Seinä, johon aukko lisätään">${p.walls.map((w,i)=>`<option value="${i}"${w.id===sel?' selected':''}>${esc(w.name)}</option>`).join('')}</select>${act('addop','Lisää ovi','data-o="ovi"')}${act('addop','Lisää ikkuna','data-o="ikk"')}</div></div>
  <div id="seinaout"></div>
  <div><h3>Liitä seinät Excelistä tai AutoCADista</h3><p class="mut">Sarakkeet laskentapohjan järjestyksessä: Angle, End X, End Y, Length, Start X, Start Y, paksuus (mm). Liittäminen korvaa nykyiset seinät. Kuormitusleveys ja rakenne täydennetään taulukkoon.</p><textarea id="paste" rows="5" placeholder="90&#9;320&#9;17225&#9;16800&#9;320&#9;425&#9;150"></textarea><div style="margin-top:8px">${act('paste','Korvaa seinät liitetyillä')}</div></div>`;
 }
@@ -399,7 +588,8 @@ function inputs(){
 const wall=()=>R.walls.find(w=>w.id===sel)||R.walls[0];
 const chk=(u,ok=u<=1)=>`<span class="${ok?'':'bad'}">${fmt(u*100)} % ${ok?'OK':'ylittyy'}</span>`;
 // ---- pohjakuva: väritys käyttöasteen mukaan, seinien valinta, venytys ja piirto
-const PL=$('plan');let fndI=-1,uk='max',mode='sel',drag=null,VW=null;
+const PL=$('plan');let fndI=-1,uk='max',mode='sel',drag=null,VW=null,pf=0;
+const inF=w=>!pf||(w.f0<=pf&&pf<=(w.f1||p.floors.length));
 const BIN=[[.25,'0–25 %'],[.5,'25–50 %'],[.75,'50–75 %'],[.9,'75–90 %'],[1,'90–100 %'],[Infinity,'yli 100 %']];
 const util=w=>uk==='max'?Math.max(w.gov.uC.v,w.gov.uV.v):w.gov[uk].v;
 const box=()=>{const g=p.geo,xs=p.walls.flatMap(w=>[w.x1,w.x2]).concat(g.x0,g.x0+g.bx),ys=p.walls.flatMap(w=>[w.y1,w.y2]).concat(g.y0,g.y0+g.by);
@@ -407,9 +597,9 @@ const box=()=>{const g=p.geo,xs=p.walls.flatMap(w=>[w.x1,w.x2]).concat(g.x0,g.x0
 function plan(){
  const v=VW=drag?.V||box(),{W,H,a,c,d,s,ox,fs}=v,g=p.geo,X=x=>ox+(x-a)*s,Y=y=>H-55-(y-c)*s,ok=R&&!R.err.length,res=new Map(ok?R.walls.map(w=>[w.id,w]):[]);
  const ln=(w,col,wd,x='')=>`<line x1="${X(w.x1)}" y1="${Y(w.y1)}" x2="${X(w.x2)}" y2="${Y(w.y2)}" stroke="${col}" stroke-width="${wd}" ${x}/>`,halo='stroke="var(--soft)" stroke-width="4" paint-order="stroke"';
- const st=p.walls.map(w=>{const r=res.get(w.id),u=r?util(r):NaN,k=BIN.findIndex(b=>u<=b[0]);return{w,u,col:r?`var(--u${k+1})`:'var(--wall)',L:Math.hypot(w.x2-w.x1,w.y2-w.y1)}});
+ const st=p.walls.filter(inF).map(w=>{const r=res.get(w.id),u=r?util(r):NaN,k=BIN.findIndex(b=>u<=b[0]);return{w,u,col:r?`var(--u${k+1})`:'var(--wall)',L:Math.hypot(w.x2-w.x1,w.y2-w.y1)}});
  const pc=u=>u>9.98?'yli 999 %':fmt(u*100)+' %',wd=w=>Math.max(8,w.b*s);
- const ws=st.map(({w,u,col})=>`<g data-pw="${w.id}" class="${w.id===sel?'sel':''}"><title>${esc(w.name)}${Number.isFinite(u)?': '+pc(u):''}</title>${ln(w,'transparent',26)}${w.id===sel?ln(w,'var(--ink)',wd(w)+5):''}${ln(w,col,wd(w))}</g>`).join('');
+ const ws=st.map(({w,u,col})=>`<g data-pw="${w.id}" class="${w.id===sel?'sel':''}"><title>${esc(w.name)}${Number.isFinite(u)?': '+pc(u):''}</title>${ln(w,'transparent',26)}${w.id===sel?ln(w,'var(--ink)',wd(w)+5):''}${ln(w,col,wd(w),(w.f0||1)>1||w.f1&&w.f1<p.floors.length?'stroke-dasharray="14 4"':'')}${w.op.filter(o=>pf?o.f0<=pf&&pf<=(o.f1||99):1).map(o=>{const l=len(w)||1,P=t=>({x:w.x1+(w.x2-w.x1)*t/l,y:w.y1+(w.y2-w.y1)*t/l}),a=P(o.x),b=P(o.x+o.w);return ln({x1:a.x,y1:a.y,x2:b.x,y2:b.y},'var(--soft)',Math.max(3,wd(w)-3))}).join('')}</g>`).join('');
  const lb=st.map(({w,u,L})=>{const h=Math.abs(w.x2-w.x1)>=Math.abs(w.y2-w.y1),lf=!h&&L*s<70;return`<text x="${X((w.x1+w.x2)/2)+(h?0:lf?-10:10)}" y="${Y((w.y1+w.y2)/2)+(h?-10:4)}" font-size="${fs}" text-anchor="${h?'middle':lf?'end':'start'}" ${halo} pointer-events="none"><tspan font-weight="600">${esc(w.name.replace(/^Seinä /,''))}</tspan>${Number.isFinite(u)?` <tspan style="fill:var(--mut)">${pc(u)}</tspan>`:''}</text>`}).join('');
  const S=mode==='sel'||drag?p.walls.find(w=>w.id===sel):null,hs=S?[1,2].map(k=>`<g data-h="${k}"><circle cx="${X(S['x'+k])}" cy="${Y(S['y'+k])}" r="20" fill="transparent"/><circle cx="${X(S['x'+k])}" cy="${Y(S['y'+k])}" r="7" fill="var(--soft)" stroke="var(--ink)" stroke-width="3"/></g>`).join(''):'';
  const gd=(drag?.guide||[]).map(q=>q[0]==='x'?`<line x1="${X(q[1])}" x2="${X(q[1])}" y1="10" y2="${H-10}" stroke="var(--acc)" stroke-dasharray="4 4"/>`:`<line y1="${Y(q[1])}" y2="${Y(q[1])}" x1="10" x2="${W-10}" stroke="var(--acc)" stroke-dasharray="4 4"/>`).join('');
@@ -427,7 +617,7 @@ function wedit(){
  const i=p.walls.findIndex(w=>w.id===sel);if(i<0){$('wedit').innerHTML='';return}
  const w=p.walls[i],ty=p.types.map(t=>[t.id,t.id]),L=(n,h)=>`<label>${n}${h}</label>`,q=k=>I(`walls.${i}.${k}`,w.name+' '+k).replace(/ id="[^"]*"/,'');
  $('wedit').innerHTML=`<div class="row" style="margin-top:10px"><label for="selp">Seinä</label><select id="selp">${p.walls.map(x=>`<option value="${x.id}"${x===w?' selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="#voimasuureet">Voimasuureet</a><button data-a="del" data-k="walls" data-i="${i}">Poista seinä</button></div>
- <div class="we">${L('Alku X mm',q('x1'))}${L('Alku Y mm',q('y1'))}${L('Loppu X mm',q('x2'))}${L('Loppu Y mm',q('y2'))}${L('Paksuus mm',q('b'))}${L('Kuormitusleveys mm',q('trib'))}${L('Rakenne',O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],w.name+' rakenne').replace(/ id="[^"]*"/,''))}</div>${w.trib>0?'':'<p class="msg warn" style="margin-top:8px">Kuormitusleveys on 0, joten seinälle ei tule kuormaa välipohjista. Anna se, jos seinä on kantava.</p>'}`;
+ <div class="we">${L('Alku X mm',q('x1'))}${L('Alku Y mm',q('y1'))}${L('Loppu X mm',q('x2'))}${L('Loppu Y mm',q('y2'))}${L('Paksuus mm',q('b'))}${p.slab.auto?L('Kuormitusleveys',nid(O(`walls.${i}.tm`,[[0,'Laskettu'],[1,'Käsin']],w.name+' kuormitusleveyden tapa'))):''}${p.slab.auto&&!w.tm?'':L('Kuormitusleveys mm',q('trib'))}${L('Alin kerros',f0In(i))}${L('Ylin kerros',f1In(i))}${L('Rakenne',O(`walls.${i}.type`,ty.some(t=>t[0]===w.type)?ty:[[w.type,(w.type||'?')+' (puuttuu)'],...ty],w.name+' rakenne').replace(/ id="[^"]*"/,''))}</div><div class="row" style="margin-top:10px"><b>Aukot</b>${act('addop','Lisää ovi',`data-o="ovi" data-i="${i}"`)}${act('addop','Lisää ikkuna',`data-o="ikk" data-i="${i}"`)}</div>${w.op.length?tbl(AUK.slice(1),w.op.map((o,k)=>aukRow(w,i,k,0))):''}${w.trib>0||p.slab.auto?'':'<p class="msg warn" style="margin-top:8px">Kuormitusleveys on 0, joten seinälle ei tule kuormaa välipohjista. Anna se, jos seinä on kantava.</p>'}`;
 }
 const pick=i=>{sel=i;comboI=-1;store();wedit();out()};
 const sync=t=>{if(!/^(walls|types)\./.test(t.dataset.p))return;t.closest('#wedit')?inputs():wedit()};
@@ -442,7 +632,7 @@ function runko(){
  ${fails.length?`<p class="bad">Ylittyy: ${fails.map(w=>esc(w.name)).join(', ')}</p>`:''}
  ${tbl(['Suunta','X','Y'],[`<tr>${td('Tuulikuorma W<sub>k</sub>, kN',fmt(R.Wk.X),fmt(R.Wk.Y))}</tr>`,`<tr>${td('Vinous θ',...['X','Y'].map(d=>'1/'+fmt(1/R.th[d])))}</tr>`,`<tr>${td('Epäkeskisyys kiertokeskiöstä, m',fmt(R.cx-R.X,2),fmt(R.cy-R.Y,2))}</tr>`,`<tr>${td('Stabiliteetti: F<sub>V,Ed</sub> / raja, MN',...['X','Y'].map(d=>`${fmt(R.FV/1e3,1)} / ${fmt(s[d].lim/1e3)}`))}</tr>`,`<tr>${td('Huipun siirtymä, mm',...['X','Y'].map(d=>`${fmt(R.disp[d].v*1e3,1)} / ${fmt(R.disp[d].lim*1e3)}`))}</tr>`])}
  <div><h3>Vaakavoiman jakautuminen ja mitoitus seinittäin</h3><p class="mut">Osuudet sisältävät kiertymän vaikutuksen. Valitse rivi, niin näet seinän voimasuureet kerroksittain.</p>${tbl(['Seinä','L m','Osuus F<sub>x</sub> %','Osuus F<sub>y</sub> %','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm','N<sub>Ed</sub> kN','Puristus','Leikkaus','Veto T kN','Tappi kN','Pystysauma kN/krs'],R.walls.map(w=>`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(`<a class="b" href="#voimasuureet" data-w="${w.id}">${esc(w.name)}</a>`,fmt(w.L,2),fmt(w.sX*100,1),fmt(w.sY*100,1),fmt(w.gov.V.v),fmt(w.gov.M.v),fmt(w.gov.N.v),chk(w.gov.uC.v),chk(w.gov.uV.v),fmt(w.gov.T.v),fmt(w.gov.tap.v),w.w.joint>0?fmt(w.gov.vj.v,1):'–')}</tr>`))}</div>`;
- $('rtab').innerHTML=`<div><h3>Rungon kokonaiskuormat</h3>${tbl(['Yhdistelmä','F<sub>x</sub> kN','F<sub>y</sub> kN','N kN','2. kertaluvun kerroin X / Y'],R.comboSum.map(c=>`<tr>${td(`${esc(c.t)}: ${esc(c.n)}`,fmt(c.Fx),fmt(c.Fy),fmt(c.N),fmt(c.ax,2)+' / '+fmt(c.ay,2))}</tr>`))}</div>`;
+ $('rtab').innerHTML=`${R.siirrot.length?`<div><h3>Siirtorakenteet</h3><p class="mut">Näiden seinien alla ei ole samansuuntaista seinää. Kuormat ovat ominaisarvoja seinän alareunassa.</p>${tbl(['Seinä','Alkaa kerroksesta','G<sub>k</sub> kN','Q<sub>k</sub> kN','Lumi kN','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm'],R.siirrot.map(t=>`<tr>${td(esc(t.w.name),esc(p.floors[t.j-1].n),fmt(t.G),fmt(t.Q),fmt(t.S),fmt(t.w.gov.V.v),fmt(t.w.gov.M.v))}</tr>`))}</div>`:''}<div><h3>Rungon kokonaiskuormat</h3>${tbl(['Yhdistelmä','F<sub>x</sub> kN','F<sub>y</sub> kN','N kN','2. kertaluvun kerroin X / Y'],R.comboSum.map(c=>`<tr>${td(`${esc(c.t)}: ${esc(c.n)}`,fmt(c.Fx),fmt(c.Fy),fmt(c.N),fmt(c.ax,2)+' / '+fmt(c.ay,2))}</tr>`))}</div>`;
 }
 function diagram(rows,k,name,u,peak){                       // porrastettu/viivainen kuvaaja korkeuden suhteen
  const W=300,H=400,Z=R.H,y=z=>H-26-z/Z*(H-60),vals=rows.map(r=>r[k]),mx=Math.max(...vals,1e-9),x=v=>52+v/mx*(W-120);
@@ -463,8 +653,15 @@ function voima(){
  $('voimasuureet').innerHTML=`<div class="row"><label for="selw">Seinä</label><select id="selw">${R.walls.map(x=>`<option value="${x.id}"${x===w?' selected':''}>${esc(x.name)}</option>`).join('')}</select><label for="selc">Yhdistelmä</label><select id="selc"><option value="-1">Suurin leikkausvoima (automaattinen)</option>${mrt.map((c,i)=>`<option value="${i}"${i===comboI?' selected':''}>${esc(c.c.t)}: ${esc(c.c.n)}, ${c.d}-suunta</option>`).join('')}</select></div>
  <div><h2>${esc(sn(w))}</h2><p class="mut" style="margin-top:6px">${esc(cs.c.n)}, vaakakuorma ${cs.d}-suunnassa${cs.as?', epäsymmetrinen tuuli':''}. L = ${fmt(w.L,2)} m, b = ${fmt(w.b*1e3)} mm.</p></div>
  <div class="hero"><div class="dia">${diagram(rows,'N','Normaalivoima N','kN')}${diagram(rows,'V','Leikkausvoima V','kN')}${diagram(rows,'M','Momentti M','kNm')}</div><div><h3>Mitoitus, kaikki murtorajatilan yhdistelmät</h3><div class="wrap">${tbl(['Tarkistus','Tulos','Määräävä'],[['Puristus',chk(w.gov.uC.v),'uC'],['Leikkaus',chk(w.gov.uV.v),'uV'],['Kaatuminen M / (N·L/2)',w.gov.K.v<=1?chk(w.gov.K.v):`<span class="bad">${fmt(w.gov.K.v*100)} % ankkuroitava</span>`,'K'],['Reunan veto T',w.gov.T.v>.05?`${fmt(w.gov.T.v)} kN, A<sub>s</sub> ${fmt(w.gov.T.r.As)} mm²`:'ei vetoa','T'],['Vaakasauman tappivoima',w.gov.tap.v>.05?fmt(w.gov.tap.v)+' kN':'kitka riittää','tap'],['Pystysauma',w.w.joint>0?fmt(w.gov.vj.v,1)+' kN/krs':'ei saumaa','vj']].map(([n,v,k])=>`<tr>${td(n,v,(k==='T'&&w.gov.T.v<=.05)||(k==='tap'&&w.gov.tap.v<=.05)||(k==='vj'&&!(w.w.joint>0))?'–':`${esc(w.gov[k].r.n)}, ${esc(w.gov[k].c)}, ${w.gov[k].d}`)}</tr>`))}</div><h3 style="margin-top:16px">Viivakuorma perustukselle</h3>${elev(w,b)}</div></div>
- <div><h3>Voimasuureet kerroksen alapinnassa</h3>${tbl(['Kerros','Korko m','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m','N<sub>Rd</sub> kN/m','Puristus','τ MPa','f<sub>cvd</sub> MPa','µN kN','Tappi kN','Veto T kN','Pystysauma kN/m'],rows.map((r,i)=>[r,i]).sort((a,b)=>b[0].z-a[0].z).map(([r])=>`<tr>${td(esc(r.n),fmt(r.z,2),fmt(r.N),fmt(r.V,1),fmt(r.M),fmt(r.qmax),fmt(r.qmin),fmt(r.nrd),chk(r.uC),fmt(r.tau,2),fmt(r.fv,2),fmt(r.muN),fmt(r.tap),fmt(r.T),w.w.joint>0?fmt(r.vj,1):'–')}</tr>`))}</div>`;
+ <div><h3>Voimasuureet kerroksen alapinnassa</h3>${tbl(['Kerros','Korko m','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m','N<sub>Rd</sub> kN/m','Puristus','τ MPa','f<sub>cvd</sub> MPa','µN kN','Tappi kN','Veto T kN','Pystysauma kN/m'],rows.map((r,i)=>[r,i]).filter(([r])=>!r.no).sort((a,b)=>b[0].z-a[0].z).map(([r])=>`<tr>${td(esc(r.n),fmt(r.z,2),fmt(r.N),fmt(r.V,1),fmt(r.M),fmt(r.qmax),fmt(r.qmin),fmt(r.nrd),chk(r.uC),fmt(r.tau,2),fmt(r.fv,2),fmt(r.muN),fmt(r.tap),fmt(r.T),w.w.joint>0?fmt(r.vj,1):'–')}</tr>`))}</div>${aukot(w,cs)}`;
 }
+// pielten ja aukkopalkkien voimat valitussa tapauksessa
+function aukot(w,cs){if(!w.op.length)return'';const P=cs.rows.filter(r=>r.p.length);
+ return`<div><h3>Aukkojen kohdat</h3><p class="mut">Seinän jäykkyys on ${fmt(w.kr*100)} % umpinaisen seinän jäykkyydestä. Pielen N on pystykuormasta, ja ΔN tulee vaakakuormasta kumpaan suuntaan tahansa.</p>${elevat(w,cs)}<div class="two" style="margin-top:14px"><div><h3>Pielet</h3>${tbl(['Kerros','Alku m','Leveys m','N kN','ΔN kN','V kN','M kNm','Puristus','Leikkaus','Veto T kN'],P.flatMap(r=>r.p.map(a=>`<tr>${td(esc(r.n),fmt(a.a,2),fmt(a.L,2),fmt(a.N),'±'+fmt(a.dN),fmt(a.V,1),fmt(a.M,1),chk(a.uC),chk(a.uV),fmt(a.T,1))}</tr>`)).reverse())}</div>
+ <div><h3>Aukkopalkit</h3>${cs.lin.length?tbl(['Kerros','Alku m','Jänne m','Korkeus m','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm'],cs.lin.map(l=>`<tr>${td(esc(p.floors[l.j-1].n),fmt(l.x,2),fmt(l.w,2),fmt(l.d,2),fmt(l.V,1),fmt(l.M,1))}</tr>`).reverse()):'<p>Aukkojen yläpuolella ei ole palkkia.</p>'}<p class="mut" style="margin-top:8px">Voimissa ovat mukana vaakakuorma ja palkin oma pystykuorma.</p></div></div></div>`}
+function elevat(w,cs){const f0=w.f0-1,z0=R.z[f0],z1=R.z[w.f1],s=Math.min(620/w.L,440/(z1-z0)),W=w.L*s+80,H=(z1-z0)*s+30,ox=60,X=u=>ox+u*s,Y=z=>10+(z1-z)*s;
+ const pi=cs.rows.flatMap((r,i)=>r.p.map(a=>{const u=Math.max(a.uC,a.uV),k=BIN.findIndex(b=>u<=b[0])+1,hh=R.h[i]*s,ww=a.L*s;return`<g><title>${esc(r.n)}: N ${fmt(a.N)} ± ${fmt(a.dN)} kN, V ${fmt(a.V)} kN</title><rect x="${X(a.a)}" y="${Y(R.z[i+1])}" width="${ww}" height="${hh}" fill="var(--u${k})" opacity=".85"/></g>`})).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W)}px" role="img" aria-label="Seinän näkymä aukkoineen, pielet käyttöasteen mukaan"><svg x="0" y="0" width="${W}" height="${H}"><rect x="${X(0)}" y="${Y(z1)}" width="${w.L*s}" height="${(z1-z0)*s}" fill="var(--wall)" stroke="var(--ink)"/>${pi}${w.op.map(o=>{let q='';for(let j=o.f0;j<=o.f1;j++)q+=`<rect x="${X(o.a)}" y="${Y(R.z[j-1]+o.s+o.h)}" width="${(o.b-o.a)*s}" height="${o.h*s}" fill="var(--bg)" stroke="var(--ink)"/>`;return q}).join('')}${R.z.slice(f0,w.f1+1).map(z=>`<line x1="${X(0)}" x2="${X(w.L)}" y1="${Y(z)}" y2="${Y(z)}" stroke="var(--ink)" stroke-width=".7"/><text x="${ox-6}" y="${Y(z)+4}" font-size="12" text-anchor="end">${fmt(z,1)}</text>`).join('')}</svg></svg>`}
 const fHead=['Seinä','L m','g<sub>k</sub> kN/m','q<sub>k</sub> kN/m','lumi s<sub>k</sub> kN/m','V<sub>k</sub> kN','M<sub>k</sub> kNm','N<sub>Ed</sub> max kN','V<sub>Ed</sub> kN','M<sub>Ed</sub> kNm','q<sub>Ed,max</sub> kN/m','q<sub>Ed,min</sub> kN/m','Ankkurointi T kN','q<sub>Ed,eff</sub> kN/m','e/L KRT'];
 const fRow=w=>{const n=R.n,t=Math.max(0,...w.cases.filter(c=>c.c.t==='MRT').map(c=>c.rows[n].T));return[w.L,w.lG[n],w.lQ[n],w.lS[n],w.kV,w.kM,w.gov.N.v,w.gov.V.v,w.gov.M.v,w.gov.qmax.v,-w.gov.qmin.v,t,w.gov.qef.v,w.kE]};
 function profile(d,wx){
@@ -473,6 +670,8 @@ function profile(d,wx){
  return`<figure style="margin:0"><figcaption style="font-weight:600">Tuuli ${d}-suuntaan, kN/m²</figcaption><svg viewBox="0 0 ${W} ${H}" style="max-width:340px" role="img" aria-label="Tuulenpaine korkeuden suhteen, ${d}-suunta"><path d="${q}Z" fill="var(--field)" stroke="var(--ink)" stroke-width="2"/>${[0,...z.filter((_,i)=>(z.length-1-i)%lk===0).map(a=>a.y)].map(v=>`<text x="40" y="${y(v)+4}" font-size="11" text-anchor="end">${fmt(v,1)}</text>`).join('')}${z.filter((_,i)=>i%lk===0||i===z.length-1).map(a=>`<text x="${x(a.w)+8}" y="${y((a.a+a.y)/2)+5}" font-size="12" font-weight="600">${fmt(a.w,2)}</text>`).join('')}<text x="4" y="14" font-size="12">korkeus m</text></svg></figure>`;
 }
 function kuormat(){
+ document.querySelectorAll('[data-tr]').forEach(e=>{const w=R.walls.find(w=>w.id===+e.dataset.tr);e.textContent=w?fmt(w.trib*1e3):'–'});
+ document.querySelectorAll('[data-cov]').forEach(e=>e.textContent=R.auto?`Laatat kantavat ${R.span}-suunnassa. Kuormitusalat yhteensä ${fmt(R.at)} m², kerrosala ${fmt(p.geo.area)} m².`:'');
  document.querySelectorAll('[data-sq]').forEach(e=>e.textContent=R.sn?fmt(R.sn.s,2)+' (laskettu)':'–');
  if($('snowout')&&R.sn)$('snowout').innerHTML=`<p style="margin-top:8px"><b>Katolla s = ${fmt(R.sn.s,2)} kN/m²</b> = µ ${fmt(R.sn.mu,2)} · C<sub>e</sub> ${fmt(R.sn.ce,2)} · s<sub>k</sub> ${fmt(p.snow.sk,2)}</p><p class="mut">Paikkakuntien arvot on luettu <a class="b" href="https://ym.fi/documents/1410903/35099218/decree+NC_SFS-EN+1991-1-3_2016.pdf/55831dea-0a34-472a-4321-2832c705e95d?t=1680593457492">asetuksen 6/16 kartasta</a>. Tarkista rakennuspaikan arvo kartasta, varsinkin käyrien välissä.</p>`;
  const n=p.wind.mode==='n',wx=Math.max(...['X','Y'].flatMap(d=>R.wz[d].zones.map(z=>z.w)),1e-9);
@@ -482,15 +681,15 @@ function kuormat(){
  $('seinaout').innerHTML=`<h3>Vähimmäisraudoitus ja seinän paksuus palossa</h3><p class="mut">Pystyteräkset 0,002·A<sub>c</sub> ja vaakateräkset 0,001·A<sub>c</sub>, molemmat pinnat yhteensä. Jos pystyteräksiä on yli 0,004·A<sub>c</sub>, vaakateräksiä tarvitaan 25 % niistä. ${P?`REI ${p.mat.rei} käyttöasteella µ<sub>fi</sub> = 0,7: vähintään ${P.t1} mm (keskiöetäisyys ${P.a1} mm), kun palo vaikuttaa toiselta puolelta, ja ${P.t2} mm (${P.a2} mm), kun molemmilta.`:'Palotarkistus näkyy, kun valitset paloluokan Lähtötiedot-sivulla.'}</p>${tbl(['Seinä','Paksuus mm','Pysty mm²/m','Vaaka mm²/m',...(P?['Palo toiselta puolelta','Palo molemmilta puolilta']:[])],R.walls.map(w=>`<tr>${td(esc(w.name),fmt(w.w.b),fmt(w.Asv),fmt(w.Ash),...(P?[w.palo.ok1,w.palo.ok2].map(o=>o?'riittää':'<span class="bad">ei riitä</span>'):[]))}</tr>`))}`;
 }
 function perus(){
- if(!R.walls[0].cases[fndI])fndI=-1;
- const top=[...R.walls].sort((a,b)=>b.gov.qmax.v-a.gov.qmax.v),mx=top[0].gov.qmax.v;
+ const FW=R.walls.filter(w=>w.f0===1);if(!FW.length){$('perustukset').innerHTML='<p>Yksikään seinä ei ulotu perustukselle.</p>';return}if(!FW[0].cases[fndI])fndI=-1;
+ const top=[...FW].sort((a,b)=>b.gov.qmax.v-a.gov.qmax.v),mx=top[0].gov.qmax.v;
  $('perustukset').innerHTML=`<div><h2>Suurin viivakuorma ${fmt(mx)} kN/m, ${esc(sn(top[0],'seinä'))}</h2><p style="margin-top:10px">Kuormat ovat anturan yläpinnan tasossa. Tuulen suunta voi kääntyä, joten q<sub>Ed,max</sub> ja q<sub>Ed,min</sub> voivat osua kumpaan päähän tahansa. V<sub>k</sub> ja M<sub>k</sub> ovat käyttörajatilan suurimmat arvot, ja niissä on mukana vinous.</p><p>q<sub>Ed,eff</sub> = N/(L − 2M/N) on tasainen viivakuorma teholliselle pituudelle. Murtorajatilan pohjapaine lasketaan suorakaidejakaumalla, joten jaa q<sub>Ed,eff</sub> anturan leveydellä ja lisää anturan paino. q<sub>Ed,max</sub> on seinän kimmoinen reunajännitys, ei pohjapaine. Jos käyttörajatilan e/L on yli 1/6 = 0,167, pohjaan syntyy rako, joka pitää ottaa painumassa huomioon.</p></div>
- <div><label class="row" style="margin-bottom:8px"><span>Näytä</span><select id="self"><option value="-1">Määräävimmät arvot kaikista yhdistelmistä</option>${R.walls[0].cases.map((k,i)=>`<option value="${i}"${i===fndI?' selected':''}>${esc(k.c.t)}: ${esc(k.c.n)}, ${k.c.W>0?'tuuli':'vinous'} ${k.d}-suunnassa</option>`).join('')}</select></label>${fndI>=0?tbl(['Seinä','L m','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m','Veto T kN','q<sub>eff</sub> kN/m','e/L'],R.walls.map(w=>{const k=w.cases[fndI],r=k.rows.at(-1),x=r.N>0?r.M/r.N/w.L:Infinity;return`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(esc(w.name),fmt(w.L,2),fmt(r.N),fmt(r.V),fmt(r.M),fmt(r.qmax),r.qmin<0?`<span class="bad">${fmt(r.qmin)} veto</span>`:fmt(r.qmin),fmt(r.T),Number.isFinite(r.qef)?fmt(r.qef):'<span class="bad">kaatuu, ankkuroi</span>',k.c.t==='KRT'&&x>1/6?`<span class="bad">${fmt(x,3)}</span>`:fmt(x,3))}</tr>`})):tbl(fHead,R.walls.map(w=>{const v=fRow(w);return`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(esc(w.name),...v.map((x,i)=>i===10&&x<0?`<span class="bad">${fmt(x)} veto</span>`:i===12&&!Number.isFinite(x)?'<span class="bad">kaatuu, ankkuroi</span>':i===13&&x>1/6?`<span class="bad">${fmt(x,3)}</span>`:fmt(x,i===0?2:i===13?3:i<4?1:0)))}</tr>`}))}</div>
+ <div><label class="row" style="margin-bottom:8px"><span>Näytä</span><select id="self"><option value="-1">Määräävimmät arvot kaikista yhdistelmistä</option>${FW[0].cases.map((k,i)=>`<option value="${i}"${i===fndI?' selected':''}>${esc(k.c.t)}: ${esc(k.c.n)}, ${k.c.W>0?'tuuli':'vinous'} ${k.d}-suunnassa</option>`).join('')}</select></label>${fndI>=0?tbl(['Seinä','L m','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m','Veto T kN','q<sub>eff</sub> kN/m','e/L'],FW.map(w=>{const k=w.cases[fndI],r=k.rows.at(-1),x=r.N>0?r.M/r.N/w.L:Infinity;return`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(esc(w.name),fmt(w.L,2),fmt(r.N),fmt(r.V),fmt(r.M),fmt(r.qmax),r.qmin<0?`<span class="bad">${fmt(r.qmin)} veto</span>`:fmt(r.qmin),fmt(r.T),Number.isFinite(r.qef)?fmt(r.qef):'<span class="bad">kaatuu, ankkuroi</span>',k.c.t==='KRT'&&x>1/6?`<span class="bad">${fmt(x,3)}</span>`:fmt(x,3))}</tr>`})):tbl(fHead,FW.map(w=>{const v=fRow(w);return`<tr data-w="${w.id}" class="${w.id===sel?'on':''}">${td(esc(w.name),...v.map((x,i)=>i===10&&x<0?`<span class="bad">${fmt(x)} veto</span>`:i===12&&!Number.isFinite(x)?'<span class="bad">kaatuu, ankkuroi</span>':i===13&&x>1/6?`<span class="bad">${fmt(x,3)}</span>`:fmt(x,i===0?2:i===13?3:i<4?1:0)))}</tr>`}))}</div>
  <div class="two"><div><h3>Suurin viivakuorma q<sub>Ed,max</sub>, kN/m</h3>${top.map(w=>`<div style="display:grid;grid-template-columns:84px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:14px;margin-bottom:4px"><span>${esc(w.name)}</span><span style="background:var(--bar);height:10px;width:${w.gov.qmax.v/mx*100}%;border-radius:0 4px 4px 0"></span><span style="text-align:right">${fmt(w.gov.qmax.v)}</span></div>`).join('')}</div>
  <div><h3>Koko rakennus, ominaisarvot</h3>${tbl(['Kuorma','kN'],[['Omapaino G<sub>k</sub>',R.sum.G],['Hyötykuorma Q<sub>k</sub>',R.sum.Q],['Lumi S<sub>k</sub>',R.sum.S],['Tuuli X-suuntaan',R.Wk.X],['Tuuli Y-suuntaan',R.Wk.Y]].map(([a,b])=>`<tr>${td(a,fmt(b))}</tr>`))}<p class="mut" style="margin-top:12px">Seinien kuormitusalat ovat yhteensä ${fmt(R.at)} m² ja kerrosala on ${fmt(p.geo.area)} m². Ero kuuluu pilareille ja muille kantaville rakenteille, tai kuormitusleveydet ovat päällekkäin.</p></div></div>`;
 }
 const bars=A=>{const t=[[2,10],[2,12],[2,16],[3,16],[4,16]].find(([n,f])=>n*Math.PI*f*f/4>=A);return t?`${t[0]} T${t[1]}`:'yli 4 T16'};
-const spanDir=()=>{if(p.slab.span!=='A')return p.slab.span;const S=o=>R.walls.filter(w=>Math.abs(o==='X'?w.c:w.s)>.98).reduce((a,w)=>a+w.trib*w.L,0);return S('X')>=S('Y')?'Y':'X'};
+const spanDir=()=>{if(p.slab.span!=='A')return p.slab.span;if(R.span)return R.span;const S=o=>R.walls.filter(w=>Math.abs(o==='X'?w.c:w.s)>.98).reduce((a,w)=>a+w.trib*w.L,0);return S('X')>=S('Y')?'Y':'X'};
 // merkit: R1 alareuna, R2 yläreuna, R3 vasen, R4 oikea, K1… seinälinjat
 function marks(x){
  const e=x.edge,R4=[['R1','alareuna',e.X[0]],['R2','yläreuna',e.X[1]],['R3','vasen reuna',e.Y[0]],['R4','oikea reuna',e.Y[1]]].map(([m,w,q])=>({m,w,F:q.F,As:q.As,b:bars(q.As)}));
@@ -537,27 +736,27 @@ function vali(){
  <div><h3>Tarkista erikseen</h3><ul><li>Aukot, porraskuilut ja sisäänvedot. Laskennassa levy on ehjä suorakaide.</li><li>Todellinen laattajako sekä terästen pituudet, jatkokset ja ankkurointi.</li><li>Onnettomuustilanteen sidevoimat (Betoninormikortti 23).</li></ul></div></div>`;
 }
 function out(){
- let bad=null;try{R=Laskenta.calc(p)}catch(e){bad='Laskenta ei onnistunut näillä lähtötiedoilla: '+e.message}
+ if(pf>p.floors.length)pf=0;let bad=null;try{R=Laskenta.calc(p)}catch(e){bad='Laskenta ei onnistunut näillä lähtötiedoilla: '+e.message}
  $('sub').textContent=[p.info.kohde,p.info.tekija,p.info.pvm].filter(Boolean).join(', ');$('undo').disabled=!hist.length;
  const errs=bad?[bad]:R.err;$('msgs').innerHTML=errs.map(e=>`<p class="msg">${esc(e)}</p>`).join('')+(bad?'':R.warn.map(e=>`<p class="msg warn">${esc(e)}</p>`).join(''));
  $('csv').disabled=!!errs.length;
  if(!errs.length&&!R.comb.some(c=>c.t==='MRT')){errs.push(1)}
  if(errs.length){$('seinaout').innerHTML=$('windout').innerHTML='';$('plan').innerHTML=plan();$('rtab').innerHTML='';$('rsum').innerHTML='<p>Tulokset näkyvät, kun lähtötiedot on korjattu. Seiniä voi piirtää ja muokata pohjakuvassa jo nyt.</p>';for(const i of['voimasuureet','valipohjat','perustukset'])$(i).innerHTML='<p>Tulokset näkyvät, kun lähtötiedot on korjattu.</p>';M3.upd();return}
- $('plan').innerHTML=plan();runko();voima();vali();perus();kuormat();M3.upd();
+ $('pfl').innerHTML=[[0,'Kaikki'],...p.floors.map((f,i)=>[i+1,f.n||i+1])].map(([v,n])=>`<option value="${v}"${v===pf?' selected':''}>${esc(n)}</option>`).join('');$('plan').innerHTML=plan();runko();voima();vali();perus();kuormat();M3.upd();
 }
 // Oletusnimet: X-suuntaiset seinät x1, x2…, Y-suuntaiset y1, y2… Käyttäjän antamiin nimiin ei kosketa. Vino seinä nimetään pidemmän suunnan mukaan.
 const autoName=()=>{let n=0;const ax=w=>Math.abs(w.x2-w.x1)>=Math.abs(w.y2-w.y1)?'x':'y',no=(w,a)=>+(RegExp('^'+a+'(\\d+)$','i').exec(w.name)?.[1]??0);
  for(const w of p.walls){const a=ax(w);if(!/^(Seinä |[xy])\d+$/i.test(w.name)||no(w,a)||!len(w))continue;w.name=a+(Math.max(0,...p.walls.map(q=>no(q,a)))+1);n++}return n};
 const sn=(w,s='Seinä')=>/^[xy]\d+$/i.test(w.name)?s+' '+w.name:w.name;
-const all=()=>{autoName();if(!p.walls.some(w=>w.id===sel))sel=p.walls[0]?.id;inputs();wedit();out();store()};
+const all=()=>{norm(p);autoName();if(!p.walls.some(w=>w.id===sel))sel=p.walls[0]?.id;inputs();wedit();out();store()};
 const show=()=>{const was=tab;const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'runko';for(const[t]of TABS)$(t).hidden=t!==tab;document.querySelectorAll('nav a').forEach(a=>a.dataset.t===tab?(a.setAttribute('aria-current','page'),a.scrollIntoView({block:'nearest',inline:'nearest'})):a.removeAttribute('aria-current'));if(tab==='runko'&&was!==tab)PL.innerHTML=plan();if(tab==='malli'&&was!==tab)M3.upd()};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='uk'){uk=t.value;$('plan').innerHTML=plan();return}if(t.id==='selp'){pick(+t.value);$('selp').focus();return}if(t.id==='selw'){pick(+t.value);$('selw').focus();return}if(t.id==='selfl'){fl=+t.value;out();$('selfl').focus();return}if(t.id==='self'){fndI=+t.value;out();$('self').focus();return}if(t.id==='selc'){comboI=+t.value;out();$('selc').focus();return}
+ if(t.id==='uk'){uk=t.value;$('plan').innerHTML=plan();return}if(t.id==='pfl'){pf=+t.value;$('plan').innerHTML=plan();return}if(t.id==='selp'){pick(+t.value);$('selp').focus();return}if(t.id==='selw'){pick(+t.value);$('selw').focus();return}if(t.id==='selfl'){fl=+t.value;out();$('selfl').focus();return}if(t.id==='self'){fndI=+t.value;out();$('self').focus();return}if(t.id==='selc'){comboI=+t.value;out();$('selc').focus();return}
  const a=t.dataset?.p;if(!a)return;
- if(/^(wind|snow|mat|slab)\./.test(a)&&t.tagName==='SELECT'){push();set(a,/\.(ce|este|asym|rei)$/.test(a)?+t.value:t.value);if(a==='snow.place'){const v=PAIKAT.find(x=>x[0]===t.value);if(v)p.snow.sk=v[1]}all();$(a)?.focus();return}
+ if((/^(wind|snow|mat|slab|soil|fnd|acc)\./.test(a)||/\.(f0|f1|tm)$/.test(a))&&t.tagName==='SELECT'){push();set(a,/\.(ce|este|asym|rei|dist|auto|nb|x0|x1|y0|y1|f0|f1|tm)$/.test(a)?+t.value:t.value);if(a==='snow.place'){const v=PAIKAT.find(x=>x[0]===t.value);if(v)p.snow.sk=v[1]}all();$(a)?.focus();return}
  if('s'in t.dataset){push();const old=get(a);set(a,t.value);if(/^floors\.\d+\.t$/.test(a))inputs();if(/^types\.\d+\.id$/.test(a)){p.walls.forEach(w=>{if(w.type===old)w.type=t.value});inputs()}out();store();sync(t);return}
- const v=num(t.value),neg=/\.(x0|y0|x1|y1|x2|y2)$/.test(a);if(!Number.isFinite(v)||(!neg&&v<0)||(a==='snow.slope'&&v>90)||(/^wind\.(vb|cscd)$/.test(a)&&v<=0)||(/(gc|fck|fyk|dlim|halk|kfi)$/.test(a)&&v<=0)){t.classList.add('no');say('Arvo ei kelpaa. Edellinen arvo '+String(get(a)).replace('.',',')+' on yhä käytössä.');return}
+ const v=num(t.value),neg=/^(geo|walls)\..*\.(x0|y0|x1|y1|x2|y2)$|^geo\.[xy]0$/.test(a);if(!Number.isFinite(v)||(!neg&&v<0)||(a==='snow.slope'&&v>90)||(/^wind\.(vb|cscd)$/.test(a)&&v<=0)||(/(gc|fck|fyk|dlim|halk|kfi)$/.test(a)&&v<=0)){t.classList.add('no');say('Arvo ei kelpaa. Edellinen arvo '+String(get(a)).replace('.',',')+' on yhä käytössä.');return}
  t.classList.remove('no');push();set(a,v);if(/^walls\.\d+\.[xy][12]$/.test(a)&&autoName()){document.querySelectorAll('[data-p$=".name"]').forEach(i=>i.value=get(i.dataset.p));if(t.closest('#wedit'))$('selp').selectedOptions[0].textContent=get(a.replace(/\w+$/,'name'))}if(a==='snow.sk'&&p.snow.place){p.snow.place='';$('snow.place').value=''}out();store();sync(t)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),w=e.target.closest('[data-w]');
  if(w){pick(+w.dataset.w);if(w.tagName!=='A')location.hash='voimasuureet';return}
@@ -565,11 +764,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),w=e.t
  if(a==='paste'){const r=$('paste').value.split(/\r?\n/).map(l=>l.split(/\t|;/).map(num)).filter(c=>c.length>=6&&[1,2,4,5].every(i=>Number.isFinite(c[i])));if(!r.length)return say('Tekstistä ei löytynyt seiniä. Tarkista sarakejärjestys.');
   push();const old=p.walls;p.walls=r.map((c,i)=>({id:i+1,name:'Seinä '+(i+1),x1:c[4],y1:c[5],x2:c[1],y2:c[2],b:c[6]>0?c[6]:200,trib:old[i]?.trib??0,type:old[i]?.type??p.types[0]?.id??'',ehja:100,k:1,joint:0}));sel=1;all();return say(r.length+' seinää liitetty. Tarkista kuormitusleveydet.')}
  push();
+ if(a==='addop'){const w=p.walls[b.dataset.i??$('opw').value];if(w){const ov=b.dataset.o==='ovi',L=len(w),W=Math.min(ov?1000:1500,Math.max(200,Math.round(L/3)));let x=Math.max(0,Math.round((L-W)/2));const z=w.op.reduce((m,o)=>Math.max(m,o.x+o.w),0);if(w.op.some(o=>o.x<x+W&&x<o.x+o.w))x=Math.round(Math.min(Math.max(0,L-W),z+600));w.op.push({x,w:W,h:ov?2100:1400,s:ov?0:800,f0:w.f0,f1:w.f1});sel=w.id}}
+ if(a==='delop')p.walls[b.dataset.i].op.splice(+b.dataset.o,1);
  if(a==='del')p[b.dataset.k].splice(+b.dataset.i,1);
  if(a==='addfloor'){const l=p.floors[p.floors.length-1]||{h:3000,g:6.6,q:2,t:'Q'};if(l.t==='S'){const u=p.floors[p.floors.length-2]||{h:3000,g:6.6,q:2,t:'Q'};p.floors.splice(p.floors.length-1,0,{...u});p.floors.forEach((f,i)=>{if(/^\d+\. krs$/.test(f.n)||!f.n)f.n=`${i+1}. krs`})}else p.floors.push({...l,n:`${p.floors.length+1}. krs`})}
  if(a==='addtype')p.types.push({id:'VS'+(p.types.length+1),g:5});if(a==='addother')p.other.push({n:'Ulkoseinä',g:0,jm:0});if(a==='addcombo')p.combos.push({n:'Uusi yhdistelmä',t:'MRT',G:1.15,Q:1.5,S:1.05,W:.9});
  if(a==='addwall'){const id=Math.max(0,...p.walls.map(w=>w.id))+1;p.walls.push({id,name:'Seinä '+id,x1:p.geo.x0,y1:p.geo.y0+p.geo.by/2,x2:p.geo.x0+5000,y2:p.geo.y0+p.geo.by/2,b:200,trib:0,type:p.types[0]?.id||'',ehja:100,k:1,joint:0});sel=id}
- if(a==='sample')p=JSON.parse(SAMPLE);if(a==='blank'){p=JSON.parse(SAMPLE);p.info={kohde:'Uusi kohde',tekija:'',pvm:''};p.walls=[];say('Seinät poistettu. Piirrä uudet Runko-sivulla. Kumoa palauttaa edellisen tilan.')}
+ if(a==='sample')p=fresh();if(a==='blank'){p=fresh();p.slab.auto=1;p.info={kohde:'Uusi kohde',tekija:'',pvm:''};p.walls=[];say('Seinät poistettu. Piirrä uudet Runko-sivulla. Kumoa palauttaa edellisen tilan.')}
  all()});
 const setMode=m=>{mode=m;$('msel').setAttribute('aria-pressed',m==='sel');$('mdraw').setAttribute('aria-pressed',m==='draw');PL.classList.toggle('draw',m==='draw');PL.innerHTML=plan();hint()};
 $('msel').onclick=()=>setMode('sel');$('mdraw').onclick=()=>setMode(mode==='draw'?'sel':'draw');
@@ -610,7 +811,7 @@ function step(e){
  else{const l=Math.max(0,r50((mx-fx)*ax[0]+(my-fy)*ax[1]));w['x'+k]=Math.round(fx+ax[0]*l);w['y'+k]=Math.round(fy+ax[1]*l)}
 }
 const len=w=>Math.hypot(w.x2-w.x1,w.y2-w.y1);
-const live=()=>{if(!drag)return;drag.raf=0;autoName();try{R=Laskenta.calc(p)}catch{R=null}PL.innerHTML=plan();hint()};
+const live=()=>{if(!drag)return;drag.raf=0;norm(p);autoName();try{R=Laskenta.calc(p)}catch{R=null}PL.innerHTML=plan();hint()};
 const begin=(e,x)=>{drag={id:e.pointerId,V:VW,sx:e.clientX,sy:e.clientY,before:JSON.stringify(p),guide:[],...x};PL.setPointerCapture(e.pointerId);e.preventDefault()};
 const end=keep=>{const D=drag;if(!D)return;cancelAnimationFrame(D.raf);drag=null;PL.classList.remove('busy');if(!D.on){hint();return}
  if(keep&&len(D.w)<200){keep=false;say('Seinän pitää olla vähintään 200 mm pitkä.')}
@@ -635,8 +836,8 @@ async function give(name,text,type){try{if(dl)await dl.save({filename:name,data:
 const fname=()=>(p.info.kohde||'jaykistys').replace(/[^\p{L}\d]+/gu,'_');
 $('save').onclick=()=>give(fname()+'.json',JSON.stringify(p,null,1),'application/json');
 $('csv').onclick=()=>{const q=s=>{s=String(s);if(/^[=+\-@]/.test(s)&&Number.isNaN(num(s)))s="'"+s;return`"${s.replace(/"/g,'""')}"`},n=v=>Number.isFinite(v)?String(+v.toFixed(3)).replace('.',','):'',pl=s=>s.replace(/<[^>]+>/g,''),L=[];
- L.push([q('Perustuskuormat')],fHead.map(h=>q(pl(h))),...R.walls.map(w=>[q(w.name),...fRow(w).map(n)]),[],[q('Välipohjat')],['Taso','H X kN','H Y kN','M X kNm','M Y kNm','T kN','As mm²','R1','R2','R3','R4'].map(q),...R.dia.map(x=>[q(x.n),...[x.X.H,x.Y.H,x.X.M,x.Y.M,x.T,x.As].map(n),...marks(x).R4.map(k=>q(k.b))]),[],[q('Seinien voimasuureet')],['Seinä','Yhdistelmä','Suunta','Kerros','Korko m','N kN','V kN','M kNm','qmax kN/m','qmin kN/m','NRd kN/m','tau MPa','fcvd MPa','Tappi kN','Veto T kN','Pystysauma kN/m'].map(q));
- for(const w of R.walls)for(const c of w.cases)for(const r of c.rows)L.push([q(w.name),q(c.c.t+': '+c.c.n),c.d,q(r.n),...[r.z,r.N,r.V,r.M,r.qmax,r.qmin,r.nrd,r.tau,r.fv,r.tap,r.T,r.vj].map(n)]);
+ L.push([q('Perustuskuormat')],fHead.map(h=>q(pl(h))),...R.walls.filter(w=>w.f0===1).map(w=>[q(w.name),...fRow(w).map(n)]),[],[q('Välipohjat')],['Taso','H X kN','H Y kN','M X kNm','M Y kNm','T kN','As mm²','R1','R2','R3','R4'].map(q),...R.dia.map(x=>[q(x.n),...[x.X.H,x.Y.H,x.X.M,x.Y.M,x.T,x.As].map(n),...marks(x).R4.map(k=>q(k.b))]),[],[q('Seinien voimasuureet')],['Seinä','Yhdistelmä','Suunta','Kerros','Korko m','N kN','V kN','M kNm','qmax kN/m','qmin kN/m','NRd kN/m','tau MPa','fcvd MPa','Tappi kN','Veto T kN','Pystysauma kN/m'].map(q));
+ for(const w of R.walls)for(const c of w.cases)for(const r of c.rows)if(!r.no)L.push([q(w.name),q(c.c.t+': '+c.c.n),c.d,q(r.n),...[r.z,r.N,r.V,r.M,r.qmax,r.qmin,r.nrd,r.tau,r.fv,r.tap,r.T,r.vj].map(n)]);
  give(fname()+'_tulokset.csv','\ufeff'+L.map(l=>l.join(';')).join('\r\n'),'text/csv')};
 $('print').onclick=()=>print();$('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const q=migrate(JSON.parse(await f.text()));if(!valid(q))throw 0;push();p=q;sel=p.walls[0]?.id;all();say('Projekti avattu.')}catch{say('Tiedosto ei ole tämän ohjelman projektitiedosto.')}};
@@ -678,8 +879,9 @@ const nTop=()=>s.top>0&&s.top<p.floors.length?s.top:p.floors.length;
 const env=()=>s.combo<=-2;
 const combo=()=>{if(R.comb[s.combo])return s.combo;let b=0,m=-1;R.comboSum.forEach((c,i)=>{const v=c.t==='MRT'?Math.max(c.Fx,c.Fy):-1;if(v>m){m=v;b=i}});return b};
 const D=()=>({d:s.dir[1],sg:s.dir[0]==='-'?-1:1});
-const Fh=(c,d)=>R.lev.map((l,i)=>R.comboSum[combo()][d==='X'?'ax':'ay']*(R.th[d]*(c.G*l.G+c.Q*l.Q+c.S*l.S)+c.W*R.Wl[d][i]));
+const Fh=(c,d)=>R.lev.map((l,i)=>R.comboSum[combo()][d==='X'?'ax':'ay']*(R.th[d]*(c.G*l.G+c.Q*l.Q+c.S*l.S)+c.W*R.Wl[d][i])+R.gE(c)*R.soil.Es[d][i]);
 const worst=w=>{let b=null;for(const k of w.cases)if(k.c.t==='MRT'){const q=k.rows.at(-1),v=s.combo===-3?-q.qmin:q.qmax;if(!b||v>b.v)b={...q,v,c:k.c,d:k.d,sg:k.sg||1}}return b};
+const fw=()=>R.walls.filter(w=>w.f0===1);
 const react=w=>{if(env())return worst(w);const{d,sg}=D(),k=w.cases[2*combo()+(d==='Y'?1:0)];return{...k.rows.at(-1),sg:sg*(k.sg||1)}};
 function bend(z){                                                    // likimääräinen taipumamuoto: ulokkeen taipuma ja kiertymä kuormituskeskiön ympäri
  if(!s.def||!ok())return{f:q=>q,k:0};const{d,sg}=D(),u=R.disp[d];if(!(u.v>0))return{f:q=>q,k:0};
@@ -688,17 +890,19 @@ function bend(z){                                                    // likimä�
 }
 function build(){
  G=mk();const g=p.geo,x0=g.x0/1e3,y0=g.y0/1e3,x1=x0+g.bx/1e3,y1=y0+g.by/1e3,z=lvl(),n=nTop(),zt=z[n],full=n===p.floors.length,par=g.parapet/1e3,top=zt+(full?par:0),K=ok(),res=new Map(K?R.walls.map(w=>[w.id,w]):[]),B=bend(z),f=B.f;
- const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],ink=rgb(C('ink')),mut=rgb(C('mut')),edge=rgb(C('edge'),.75),gz=z[0];
+ const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],ink=rgb(C('ink')),mut=rgb(C('mut')),edge=rgb(C('edge'),.75),gz=z[Math.min(n,p.soil.nb)];
  // maanpinta ruudukkona, ruutu 5 m
  const m=5,ga=Math.floor((x0-7)/m)*m,gb=Math.ceil((x1+7)/m)*m,gc=Math.floor((y0-7)/m)*m,gd=Math.ceil((y1+7)/m)*m,gr=rgb(C('grid'));
  for(let x=ga;x<=gb;x+=m)line([x,gc,gz],[x,gd,gz],gr,1);for(let y=gc;y<=gd;y+=m)line([ga,y,gz],[gb,y,gz],gr,1);
  // seinät kerroksittain
  const rows=w=>{const o=[];for(const c of w.cases)if(c.c.t==='MRT')c.rows.forEach((r,i)=>{const v=s.col==='uC'?r.uC:s.col==='uV'?r.uV:s.col==='K'?r.uK:Math.max(r.uC,r.uV);o[i]=Math.max(o[i]??0,v)});return o};
- for(const w of p.walls){const c=wallC(w),r=res.get(w.id),u=r&&s.col!=='no'?rows(r):null,on=w.id===sel,nf=p.floors.length;
+ for(const w of p.walls){const c=wallC(w),r=res.get(w.id),u=r&&s.col!=='no'?rows(r):null,on=w.id===sel,nf=p.floors.length,e0=on?ink:edge;
   if(!(Math.hypot(w.x2-w.x1,w.y2-w.y1)>0))continue;
-  for(let i=-1;i<n;i++){const a=i<0?0:z[i],b=z[i+1];if(!(b>a))continue;const v=u?u[i<0?nf:i]:null,col=rgb(v==null?C('wall'):C('u')[BIN.findIndex(q=>v<=q[0])]??C('wall')),h=hex8(c,a,b,f);if(s.ghost&&!on){col[3]=.3;solid(G.g,h,col)}else solid(G.t,h,col);
+  for(let i=-1;i<n;i++){const a=i<0?0:z[i],b=z[i+1];if(!(b>a)||(i<0?w.f0>1:i+1<w.f0||i+1>(w.f1||nf)))continue;const v=u?u[i<0?nf:i]:null,col=rgb(v==null?C('wall'):C('u')[BIN.findIndex(q=>v<=q[0])]??C('wall')),h=hex8(c,a,b,f),O=i<0?[]:w.op.filter(o=>o.f0<=i+1&&i+1<=(o.f1||nf));
+   if(O.length){const l=Math.hypot(w.x2-w.x1,w.y2-w.y1),Q=(u1,u2)=>{const P=t=>t/l,m=(A,B,t)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return[m(c[0],c[1],P(u1)),m(c[0],c[1],P(u2)),m(c[3],c[2],P(u2)),m(c[3],c[2],P(u1))]},put=(u1,u2,za,zb)=>{if(u2-u1>1&&zb-za>.01){const k=hex8(Q(u1,u2),za,zb,f);if(s.ghost&&!on){col[3]=.3;solid(G.g,k,col)}else solid(G.t,k,col)}};let x=0;for(const o of[...O].sort((A,B)=>A.x-B.x)){put(x,o.x,a,b);const za=Math.min(b,a+o.s/1e3),zb=Math.min(b,za+o.h/1e3);put(o.x,o.x+o.w,a,za);put(o.x,o.x+o.w,zb,b);const k=hex8(Q(o.x,o.x+o.w),za,zb,f);for(let q=0;q<4;q++){line(k[0][q],k[0][(q+1)%4],e0,1);line(k[1][q],k[1][(q+1)%4],e0,1);line(k[0][q],k[1][q],e0,1)}x=o.x+o.w}put(x,l,a,b)}
+   else if(s.ghost&&!on){col[3]=.3;solid(G.g,h,col)}else solid(G.t,h,col);
    const e=on?ink:edge,wd=on?2.6:1;for(let k=0;k<4;k++){line(h[0][k],h[1][k],e,wd);line(h[1][k],h[1][(k+1)%4],e,on&&i<n-1?1:wd);if(i<0)line(h[0][k],h[0][(k+1)%4],e,wd)}}
-  if(s.lab)text(f([(w.x1+w.x2)/2e3,(w.y1+w.y2)/2e3,zt]),w.name.replace(/^Seinä /,''),'ink',on?1:3,0,-9,'center',1)}
+  if(s.lab&&w.f0<=n)text(f([(w.x1+w.x2)/2e3,(w.y1+w.y2)/2e3,z[Math.min(n,w.f1||n)]]),w.name.replace(/^Seinä /,''),'ink',on?1:3,0,-9,'center',1)}
  // välipohjat ja ääriviiva
  const sc=rgb(C('slab'),light?.3:.26);G.slabs=[];
  for(let i=0;i<=n;i++){const h=hex8(box,z[i]-.2,z[i],f);if(s.slab&&i){const a=[];solid(a,h,sc);G.slabs.push(a)}for(let k=0;k<4;k++)line(h[1][k],h[1][(k+1)%4],mut,i===0||i===n?1.6:1)}
@@ -714,14 +918,14 @@ function build(){
   if(V!=='e'){line([xx,y0,gz],[xx,y1,gz],a,1.6);for(const y of[y0,y1]){tick([xx,y,gz],nrm([1,1,0]));line([xb,y,gz],[xx,y,gz],a,.8)}text([xx,(y0+y1)/2,gz],fmt(g.by/1e3,2)+' m','acc',0,0,14,'center',1)}
   // korkeusmitta siinä nurkassa, joka jää kuvassa reunimmaiseksi
   const lf=sx===sy,hx=sx?x0:x1,ox=sx?-1:1,hy=yb,q=[hx+ox*o2,hy],e=[hx+ox*(o2+2.4),hy],tv=[.25,0,.25];
-  if(V!=='y'){line([...q,gz],[...q,top],a,1.6);z.slice(0,n+1).forEach((v,i)=>{tick([...q,v],tv);line([hx,hy,v],[...q,v],a,.8);text([...q,v],(i===n?(full?'Katto':p.floors[n]?.n||''):p.floors[i].n)+' '+(i?'+':'±')+fmt(v-gz,2),'mut',i===0||i===n?1:4,lf?-8:8,0,lf?'right':'left')});
+  if(V!=='y'){line([...q,gz],[...q,top],a,1.6);z.slice(0,n+1).forEach((v,i)=>{tick([...q,v],tv);line([hx,hy,v],[...q,v],a,.8);text([...q,v],(i===n?(full?'Katto':p.floors[n]?.n||''):p.floors[i].n)+' '+(v>gz+.001?'+':v<gz-.001?'':'±')+fmt(v-gz,2),'mut',i===0||i===n?1:4,lf?-8:8,0,lf?'right':'left')});
   if(full&&par>0){tick([...q,top],tv);line([hx,hy,top],[...q,top],a,.8)}
   line([...e,gz],[...e,top],a,1.6);tick([...e,gz],tv);tick([...e,top],tv);text([...e,(gz+top)/2],'h = '+fmt(top-gz,2)+' m'+(full?'':' (osa)'),'acc',0,lf?-10:10,0,lf?'right':'left',1)}}
  const cen=s.cen&&K;if(cen){for(const[X,Y,t,c]of[[R.X,R.Y,'kiertokeskiö','acc'],[R.cx,R.cy,'kuorman keskiö','ink']]){const top1=top+(c==='ink'?3.5:1.5);const a=rgb(C(c));line([X,Y,0],[X,Y,top1],a,2.4);text([X,Y,top1],t,c,1,0,-8)}}
  G.k=B.k;G.up=top;G.out=0;
  if(K){const ci=combo(),c=R.comb[ci],{d,sg}=D(),X=d==='X',ma=X?[sg,0,0]:[0,sg,0],face=X?(sg>0?x0:x1):(sg>0?y0:y1),lee=X?(sg>0?x1:x0):(sg>0?y1:y0),c0=X?y0:x0,c1=X?y1:x1,at=(o,u,h)=>X?[o,u,h]:[u,o,h];
   if(s.wind&&c.W>0&&!env()){const Z=R.wz[d].zones,mx=Math.max(...Z.map(q=>q.w),1e-9),col=rgb(C('wind')),fa=rgb(C('wind'),.16),len=w=>1+3*w/mx,nn=Math.max(3,Math.round((c1-c0)/3.2));G.out=4;
-   Z.forEach((q,zi)=>{const a=q.a+gz,b=Math.min(q.y+gz,top);if(b-a<.05)return;const L=len(q.w),o=face-sg*(L+.15),e=face-sg*.15,nz=Math.max(1,Math.round((b-a)/3));
+   Z.forEach((q,zi)=>{const zw=R.soil.zg,a=q.a+zw,b=Math.min(q.y+zw,top);if(b-a<.05)return;const L=len(q.w),o=face-sg*(L+.15),e=face-sg*.15,nz=Math.max(1,Math.round((b-a)/3));
     for(let i=0;i<=nn;i++)for(let j=0;j<nz;j++){const u=c0+(c1-c0)*i/nn,h=a+(b-a)*(j+.5)/nz;arrow(at(o,u,h),at(e,u,h),col,1.8,.55)}
     quad(G.g,at(o,c0,a),at(o,c1,a),at(o,c1,b),at(o,c0,b),fa,0);for(const[u,v]of[[[c0,a],[c1,a]],[[c1,a],[c1,b]],[[c1,b],[c0,b]],[[c0,b],[c0,a]]])line(at(o,...u),at(o,...v),col,1);
     text(at(o,(c0+c1)/2,(a+b)/2),(zi===Z.length-1?'Tuuli '+s.dir.replace('-','−')+': ':'')+fmt(q.w*c.W,2)+' kN/m²','wind',0,0,0,'center',1)})}
@@ -729,7 +933,7 @@ function build(){
   if(s.vert&&!env()){const A=p.geo.area,col=rgb(C('vert')),q=R.lev.map((l,i)=>i?{v:c.G*p.floors[i-1].g+(c.Q*l.Q+c.S*l.S)/A}:{v:c.G*p.geo.gbase}),mx=Math.max(...q.map(k=>k.v),1e-9),nx=Math.max(2,Math.round(g.bx/5e3)),ny=Math.max(2,Math.round(g.by/5e3));
    q.forEach((k,i)=>{if(i>n||!(k.v>.005))return;const h=i===n&&full?2.6*k.v/mx:Math.min(2.6,(z[i+1]-z[i])*.75)*k.v/mx;for(let a=0;a<=nx;a++)for(let b=0;b<=ny;b++){if(i<n&&a%nx&&b%ny)continue;const t=f([x0+(x1-x0)*a/nx,y0+(y1-y0)*b/ny,z[i]]);arrow(add(t,[0,0,h]),t,col,1.6,.45)}
     text(f([sx?x1:x0,sy?y0:y1,z[i]+h*.6]),fmt(k.v,1)+' kN/m²','vert',i===n?1:3,sx===sy?8:-8,0,sx===sy?'left':'right',1)})}
-  if(s.react){const q=R.walls.map(w=>[w,react(w)]),mx=Math.max(...q.flatMap(([,r])=>[Math.abs(r.qmax),Math.abs(r.qmin)]),1e-9),S=Math.min(6,Math.max(3,R.H*.22))/mx,vm=Math.max(...q.map(k=>k[1].V),1e-9);
+  if(s.react){const q=fw().map(w=>[w,react(w)]),mx=Math.max(...q.flatMap(([,r])=>[Math.abs(r.qmax),Math.abs(r.qmin)]),1e-9),S=Math.min(6,Math.max(3,R.H*.22))/mx,vm=Math.max(...q.map(k=>k[1].V),1e-9);
    for(const[w,r]of q){const ps=rgb(C('re')),pl=rgb(C('pull')),P=u=>[w.x1+w.c*u,w.y1+w.s*u,0],q1=r.sg>0?r.qmin:r.qmax,q2=r.sg>0?r.qmax:r.qmin,qa=u=>q1+(q2-q1)*u/w.L,cut=q1*q2<0?[0,w.L*q1/(q1-q2),w.L]:[0,w.L];
     for(let i=1;i<cut.length;i++){const a=cut[i-1],b=cut[i],co=qa((a+b)/2)>=0?ps:pl,A=add(P(a),[0,0,-Math.abs(qa(a))*S]),Bq=add(P(b),[0,0,-Math.abs(qa(b))*S]),fc=[...co.slice(0,3),.28];quad(G.g,P(a),P(b),Bq,A,fc,0);line(A,Bq,co,1.8)}
     const k=Math.max(1,Math.round(w.L/1.3));for(let i=0;i<=k;i++){const u=w.L*i/k,v=qa(u),e=add(P(u),[0,0,-Math.abs(v)*S]);v>=0?arrow(e,P(u),ps,1.5,.45):arrow(P(u),e,pl,1.5,.45)}
@@ -780,10 +984,11 @@ function panel(){
  const B=bend(lvl()),nt=[];if(K&&s.react&&env())nt.push(`Jokaisella seinällä näkyy se murtorajatilan yhdistelmä ja tuulen suunta, joka antaa ${s.combo===-3?'pienimmän':'suurimman'} viivakuorman. Tuuli voi kääntyä, joten ${s.combo===-3?'pienin':'suurin'} arvo voi osua seinän kumpaan päähän tahansa. Kuormat näkyvät, kun valitset yhden yhdistelmän tai tuulen suunnan.`);else if(anyL)nt.push('Kuormat ja reaktiot ovat valitun yhdistelmän laskenta-arvoja.');if(K&&!env()&&s.wind&&!(c.W>0))nt.push('Valitussa yhdistelmässä ei ole tuulta.');if(K&&!env()&&s.wind&&c.W>0&&p.wind.mode==='n'){const d=D().d,Z=R.wz[d].zones,b=(d==='X'?p.geo.by:p.geo.bx)/1e3;nt.push(Z.length>1?'Tuulenpaine pienenee alaspäin vyöhykkeittäin.':`Tuulenpaine on sama koko korkeudella, koska korkeus ${fmt(R.hb,2)} m ${R.hb<=b?`on enintään tuulta vastaan olevan sivun leveys ${fmt(b,2)} m (SFS-EN 1991-1-4, 7.2.2)`:'on enintään 15 m (RIL 201-1, kaava 5.3)'}.`)}if(K&&!env()&&s.react)nt.push('Jokaiselle seinälle on valittu epäedullisin tuulen paikka, joten reaktiot eivät vaikuta täsmälleen samaan aikaan.');
  if(B.k)nt.push(`Siirtymä on suurennettu ${fmt(B.k)}-kertaiseksi. Huipun suurin siirtymä ${D().d}-suunnassa on ${fmt(R.disp[D().d].v*1e3,1)} mm (KRT). Muoto on likimääräinen.`);if(!K)nt.push('Kuormat ja reaktiot tulevat näkyviin, kun lähtötiedot on korjattu.');
  $('m3n').textContent=nt.join(' ');
- const g=p.geo,z=lvl(),hh=z.at(-1)-z[0]+g.parapet/1e3,vol=p.walls.reduce((a,w)=>a+Math.hypot(w.x2-w.x1,w.y2-w.y1)*w.b*w.ehja/100,0)/1e6*z.at(-1),row=(a,b)=>`<tr>${td(a,b)}</tr>`;
+ const g=p.geo,z=lvl(),hh=z.at(-1)-z[Math.min(nf-1,p.soil.nb)]+g.parapet/1e3,vol=p.walls.reduce((a,w)=>{const l=Math.hypot(w.x2-w.x1,w.y2-w.y1)/1e3,f1=Math.min(nf,w.f1||nf);let A=Math.max(0,l*(z[f1]-(w.f0>1?z[w.f0-1]:0)));for(const o of w.op)A-=o.w*o.h/1e6*Math.max(0,Math.min(f1,o.f1||nf)-Math.max(w.f0,o.f0)+1);return a+A*w.b/1e3*(w.op.length?1:w.ehja/100)},0),row=(a,b)=>`<tr>${td(a,b)}</tr>`;
  let h=`<div><h2>Rakennuksen mitat</h2>${tbl(['',''],[row('Leveys X × syvyys Y',`${fmt(g.bx/1e3,2)} × ${fmt(g.by/1e3,2)} m`),row('Korkeus maanpinnasta räystään yläreunaan',fmt(hh,2)+' m'),row('Korkeus anturan yläpinnasta kattotasoon',fmt(z.at(-1),2)+' m'),row('Kerroksia',nf),row('Kerrosala',fmt(g.area)+' m²'),row('Kerrosala yhteensä',fmt(g.area*nf)+' m²'),row('Korkeus / kapeampi sivu',fmt(hh/(Math.min(g.bx,g.by)/1e3),2)),row('Jäykistävien seinien betoni',fmt(vol)+' m³')])}</div>`;
- if(K){const{d}=D(),cs=R.comboSum[combo()],w=R.walls.find(w=>w.id===sel),sN=R.walls.reduce((a,w)=>a+react(w).N,0);
-  if(w){const r=react(w),T=w.cases.map((k,i)=>({...k.rows.at(-1),c:k.c,d:k.d,i})),U=T.filter(q=>q.c.t==='MRT'),hi=Math.max(...U.map(q=>q.qmax)),low=Math.min(...U.map(q=>q.qmin)),cur=env()?T.findIndex(q=>q.c===r.c&&q.d===r.d):2*combo()+(d==='Y'?1:0),B=(v,o)=>o?`<b>${fmt(v)}</b>`:fmt(v);
+ if(K){const{d}=D(),cs=R.comboSum[combo()],w=R.walls.find(w=>w.id===sel),sN=fw().reduce((a,w)=>a+react(w).N,0);
+  if(w&&w.f0>1)h+=`<div><h2>${esc(sn(w))}</h2><p>Seinä alkaa kerroksesta ${esc(p.floors[w.f0-1].n)}, joten sillä ei ole omaa tukireaktiota perustuksella.</p></div>`;
+  if(w&&w.f0===1){const r=react(w),T=w.cases.map((k,i)=>({...k.rows.at(-1),c:k.c,d:k.d,i})),U=T.filter(q=>q.c.t==='MRT'),hi=Math.max(...U.map(q=>q.qmax)),low=Math.min(...U.map(q=>q.qmin)),cur=env()?T.findIndex(q=>q.c===r.c&&q.d===r.d):2*combo()+(d==='Y'?1:0),B=(v,o)=>o?`<b>${fmt(v)}</b>`:fmt(v);
    h+=`<div><h2>${esc(sn(w))}: tukireaktiot</h2><p class="mut" style="margin-top:4px">${env()?`Määräävin: ${esc(r.c.n)}, tuuli ${r.d}-suunnassa`:`${esc(c.t)}: ${esc(c.n)}, tuuli ${s.dir.replace('-','−')}`}. Valitse toinen seinä napauttamalla mallia.</p>${tbl(['',''],[row('N',fmt(r.N)+' kN'),row('V seinän suunnassa',fmt(r.V)+' kN'),row('M seinän suunnassa',fmt(r.M)+' kNm'),row('Viivakuorma q<sub>max</sub>',fmt(r.qmax)+' kN/m'),row('Viivakuorma q<sub>min</sub>',(r.qmin<0?'<span class="bad">':'<span>')+fmt(r.qmin)+' kN/m'+(r.qmin<0?' veto':'')+'</span>'),row('Vetoresultantti T',fmt(r.T)+' kN')])}</div>
    <div id="m3t"><h3>Seinän ${esc(w.name.replace(/^Seinä /,''))} reaktiot eri yhdistelmillä</h3><p class="mut">Napauta riviä, niin se tulee malliin. Murtorajatilan suurin ja pienin viivakuorma on lihavoitu.</p>${tbl(['Yhdistelmä','Tuuli','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m'],T.map(q=>`<tr data-m3r="${q.i}" class="${q.i===cur?'on':''}">${td(`<button class="lk" aria-label="Näytä mallissa: ${esc(q.c.n)}, tuuli ${q.d}">${esc(q.c.t)}: ${esc(q.c.n)}</button>`,q.c.W>0?q.d:q.d+' (vinous)',fmt(q.N),fmt(q.V),fmt(q.M),B(q.qmax,q.c.t==='MRT'&&q.qmax===hi),B(q.qmin,q.c.t==='MRT'&&q.qmin===low))}</tr>`))}<p style="margin-top:8px"><a href="#voimasuureet">Seinän voimasuureet</a></p></div>`}
   if(!env())h+=`<div><h2>Kuormat yhteensä</h2>${tbl(['',''],[row('Vaakavoima '+d+', tuuli ja vinous',fmt(d==='X'?cs.Fx:cs.Fy)+' kN'),row('Rungon pystykuorma',fmt(cs.N)+' kN'),row('Seinien reaktiot N yhteensä',fmt(sN)+' kN')])}<p style="margin:8px 0 4px"><a href="#perustukset">Kaikki perustuskuormat</a></p><p class="mut">${sN>cs.N?`Seinien reaktiot ovat ${fmt((sN/cs.N-1)*100)} % suuremmat kuin rungon pystykuorma. Tarkista kuormitusleveydet.`:`Seinille menee ${fmt(sN/cs.N*100)} % pystykuormasta. Loppu jää pilareille ja muille kantaville rakenteille tai puuttuu kuormitusleveyksistä.`}</p></div>`}
@@ -795,8 +1000,8 @@ const view=(az,el,o)=>{cam.az=az;cam.el=el;cam.o=o;G=null;key='';fitted='';req()
 const zoom=k=>{cam.d=Math.max(4,Math.min(900,cam.d*k));req()};
 const pan=(dx,dy)=>{const{r,u}=basis(),k=cam.d/(W/H<1?SC*W/H:SC)/H*2;cam.t=add(add(cam.t,r,-dx*k),u,dy*k);req()};
 function hit(x,y){                                                    // säde seinien suorakulmioihin
- const{r,u,f}=basis(),a=(2*x/W-1)*W/H/(W/H<1?SC*W/H:SC),b=(1-2*y/H)/(W/H<1?SC*W/H:SC),e0=add(cam.t,f,-cam.d),o=cam.o?add(add(add(e0,r,a*cam.d),u,b*cam.d),f,-200):e0,d=cam.o?f:nrm(add(add(f,r,a),u,b));let best=null,bt=1e9;const zt=lvl()[nTop()];
- for(const w of p.walls){const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)/1e3;if(!L)continue;const c=(w.x2-w.x1)/1e3/L,q=(w.y2-w.y1)/1e3/L,m=[(w.x1+w.x2)/2e3,(w.y1+w.y2)/2e3,zt/2],v=sub(o,m),O=[v[0]*c+v[1]*q,-v[0]*q+v[1]*c,v[2]],V=[d[0]*c+d[1]*q,-d[0]*q+d[1]*c,d[2]],h=[L/2,Math.max(w.b/2e3,.15),zt/2];let t0=-1e9,t1=1e9;
+ const{r,u,f}=basis(),a=(2*x/W-1)*W/H/(W/H<1?SC*W/H:SC),b=(1-2*y/H)/(W/H<1?SC*W/H:SC),e0=add(cam.t,f,-cam.d),o=cam.o?add(add(add(e0,r,a*cam.d),u,b*cam.d),f,-200):e0,d=cam.o?f:nrm(add(add(f,r,a),u,b));let best=null,bt=1e9;const zl=lvl(),nt=nTop();
+ for(const w of p.walls){const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)/1e3;if(!L)continue;const c=(w.x2-w.x1)/1e3/L,q=(w.y2-w.y1)/1e3/L,za=w.f0>1?zl[Math.min(nt,w.f0-1)]:0,zb=zl[Math.min(nt,w.f1||nt)],m=[(w.x1+w.x2)/2e3,(w.y1+w.y2)/2e3,(za+zb)/2],v=sub(o,m),O=[v[0]*c+v[1]*q,-v[0]*q+v[1]*c,v[2]],V=[d[0]*c+d[1]*q,-d[0]*q+d[1]*c,d[2]],h=[L/2,Math.max(w.b/2e3,.15),(zb-za)/2];if(!(zb>za))continue;let t0=-1e9,t1=1e9;
   for(let i=0;i<3;i++){if(Math.abs(V[i])<1e-9){if(Math.abs(O[i])>h[i])t0=1e9;continue}const k=[(-h[i]-O[i])/V[i],(h[i]-O[i])/V[i]].sort((a,b)=>a-b);t0=Math.max(t0,k[0]);t1=Math.min(t1,k[1])}
   if(t0<=t1&&t1>0&&t0<bt){bt=t0;best=w}}return best}
 if(!gl){$('m3w').innerHTML='<p class="msg warn">Selain ei tue 3D-piirtoa (WebGL). Mitat ja kuormat näkyvät silti taulukoissa.</p>'}else{

@@ -9,6 +9,7 @@ Teräsbetonisen kerrostalon rungon stabiliteetti, jäykistävien seinien voimasu
 
 | Tiedosto | Sisältö |
 |---|---|
+| `kehys.js` | aukollisten ja kerroksittain vaihtuvien seinien kehälaskenta |
 | `engine.js` | laskenta |
 | `page.html` | käyttöliittymä |
 | `malli3d.js` | 3D-malli (WebGL ilman kirjastoja) |
