@@ -33,10 +33,12 @@ const wallC=w=>{const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)||1,c=(w.x2-w.x1)/L,q=(w.
 const ok=()=>!!(R&&R.err&&!R.err.length);
 const lvl=()=>{const z=[p.geo.plinth/1e3];for(const f of p.floors)z.push(z.at(-1)+Math.max(0,f.h)/1e3);return z};
 const nTop=()=>s.top>0&&s.top<p.floors.length?s.top:p.floors.length;
+const env=()=>s.combo<=-2;
 const combo=()=>{if(R.comb[s.combo])return s.combo;let b=0,m=-1;R.comboSum.forEach((c,i)=>{const v=c.t==='MRT'?Math.max(c.Fx,c.Fy):-1;if(v>m){m=v;b=i}});return b};
 const D=()=>({d:s.dir[1],sg:s.dir[0]==='-'?-1:1});
 const Fh=(c,d)=>R.lev.map((l,i)=>R.comboSum[combo()][d==='X'?'ax':'ay']*(R.th[d]*(c.G*l.G+c.Q*l.Q+c.S*l.S)+c.W*R.Wl[d][i]));
-const react=w=>{const{d,sg}=D(),k=w.cases[2*combo()+(d==='Y'?1:0)];return{...k.rows.at(-1),sg:sg*(k.sg||1)}};
+const worst=w=>{let b=null;for(const k of w.cases)if(k.c.t==='MRT'){const q=k.rows.at(-1),v=s.combo===-3?-q.qmin:q.qmax;if(!b||v>b.v)b={...q,v,c:k.c,d:k.d,sg:k.sg||1}}return b};
+const react=w=>{if(env())return worst(w);const{d,sg}=D(),k=w.cases[2*combo()+(d==='Y'?1:0)];return{...k.rows.at(-1),sg:sg*(k.sg||1)}};
 function bend(z){                                                    // likimääräinen taipumamuoto: ulokkeen taipuma ja kiertymä kuormituskeskiön ympäri
  if(!s.def||!ok())return{f:q=>q,k:0};const{d,sg}=D(),u=R.disp[d];if(!(u.v>0))return{f:q=>q,k:0};
  const k=.07*R.H/u.v,rot=(d==='X'?-(R.cy-R.Y):R.cx-R.X)>=0?1:-1,t=sg*u.mid*k,r=sg*rot*u.fi*k;
@@ -63,34 +65,34 @@ function build(){
  if(s.shell){const a=rgb(C('slab'),light?.16:.13);for(let i=0;i<n;i++){const h=hex8(box,z[i],z[i+1],f);for(let k=0;k<4;k++)quad(G.g,h[0][k],h[0][(k+1)%4],h[1][(k+1)%4],h[1][k],a)}if(full&&par>0)for(let k=0;k<4;k++)quad(G.g,ph[0][k],ph[0][(k+1)%4],ph[1][(k+1)%4],ph[1][k],a)}
  // mitat katsojan puolella
  const sx=Math.sin(cam.az)>=0,sy=Math.cos(cam.az)>=0;let lo=0;
- if(s.dim){const wd=K&&s.wind&&R.comb[combo()].W>0?s.dir:'',oy=wd===(sy?'+Y':'-Y')?6.2:2.2,o=wd===(sx?'-X':'+X')?6.2:2.2,o2=wd===(sx?'+X':'-X')?6.2:2.2,yy=sy?y0-oy:y1+oy,xx=sx?x1+o:x0-o,a=rgb(C('acc')),yb=sy?y0:y1,xb=sx?x1:x0;
+ if(s.dim){const wd=K&&!env()&&s.wind&&R.comb[combo()].W>0?s.dir:'',oy=wd===(sy?'+Y':'-Y')?6.2:2.2,o=wd===(sx?'-X':'+X')?6.2:2.2,o2=wd===(sx?'+X':'-X')?6.2:2.2,yy=sy?y0-oy:y1+oy,xx=sx?x1+o:x0-o,a=rgb(C('acc')),yb=sy?y0:y1,xb=sx?x1:x0;
   const tick=(q,v)=>line(add(q,v,-.35),add(q,v,.35),a,2);
   const V=cam.o?(cam.el>1?'y':Math.abs(Math.sin(cam.az))>.5?'s':'e'):'';
   if(V!=='s'){line([x0,yy,gz],[x1,yy,gz],a,1.6);for(const x of[x0,x1]){tick([x,yy,gz],nrm([1,1,0]));line([x,yb,gz],[x,yy,gz],a,.8)}text([(x0+x1)/2,yy,gz],fmt(g.bx/1e3,2)+' m','acc',0,0,14,'center',1)}
   if(V!=='e'){line([xx,y0,gz],[xx,y1,gz],a,1.6);for(const y of[y0,y1]){tick([xx,y,gz],nrm([1,1,0]));line([xb,y,gz],[xx,y,gz],a,.8)}text([xx,(y0+y1)/2,gz],fmt(g.by/1e3,2)+' m','acc',0,0,14,'center',1)}
   // korkeusmitta siinä nurkassa, joka jää kuvassa reunimmaiseksi
-  const hx=sx?x0:x1,ox=sx?-1:1,hy=yb,q=[hx+ox*o2,hy],e=[hx+ox*(o2+2.4),hy],tv=[.25,0,.25];
-  if(V!=='y'){line([...q,gz],[...q,top],a,1.6);z.slice(0,n+1).forEach((v,i)=>{tick([...q,v],tv);line([hx,hy,v],[...q,v],a,.8);text([...q,v],(i===n?(full?'Katto':p.floors[n]?.n||''):p.floors[i].n)+' '+(i?'+':'±')+fmt(v-gz,2),'mut',i===0||i===n?1:4,sx?-8:8,0,sx?'right':'left')});
+  const lf=sx===sy,hx=sx?x0:x1,ox=sx?-1:1,hy=yb,q=[hx+ox*o2,hy],e=[hx+ox*(o2+2.4),hy],tv=[.25,0,.25];
+  if(V!=='y'){line([...q,gz],[...q,top],a,1.6);z.slice(0,n+1).forEach((v,i)=>{tick([...q,v],tv);line([hx,hy,v],[...q,v],a,.8);text([...q,v],(i===n?(full?'Katto':p.floors[n]?.n||''):p.floors[i].n)+' '+(i?'+':'±')+fmt(v-gz,2),'mut',i===0||i===n?1:4,lf?-8:8,0,lf?'right':'left')});
   if(full&&par>0){tick([...q,top],tv);line([hx,hy,top],[...q,top],a,.8)}
-  line([...e,gz],[...e,top],a,1.6);tick([...e,gz],tv);tick([...e,top],tv);text([...e,(gz+top)/2],'h = '+fmt(top-gz,2)+' m'+(full?'':' (osa)'),'acc',0,sx?-10:10,0,sx?'right':'left',1)}}
+  line([...e,gz],[...e,top],a,1.6);tick([...e,gz],tv);tick([...e,top],tv);text([...e,(gz+top)/2],'h = '+fmt(top-gz,2)+' m'+(full?'':' (osa)'),'acc',0,lf?-10:10,0,lf?'right':'left',1)}}
  const cen=s.cen&&K;if(cen){for(const[X,Y,t,c]of[[R.X,R.Y,'kiertokeskiö','acc'],[R.cx,R.cy,'kuorman keskiö','ink']]){const top1=top+(c==='ink'?3.5:1.5);const a=rgb(C(c));line([X,Y,0],[X,Y,top1],a,2.4);text([X,Y,top1],t,c,1,0,-8)}}
  G.k=B.k;G.up=top;G.out=0;
  if(K){const ci=combo(),c=R.comb[ci],{d,sg}=D(),X=d==='X',ma=X?[sg,0,0]:[0,sg,0],face=X?(sg>0?x0:x1):(sg>0?y0:y1),lee=X?(sg>0?x1:x0):(sg>0?y1:y0),c0=X?y0:x0,c1=X?y1:x1,at=(o,u,h)=>X?[o,u,h]:[u,o,h];
-  if(s.wind&&c.W>0){const Z=R.wz[d].zones,mx=Math.max(...Z.map(q=>q.w),1e-9),col=rgb(C('wind')),fa=rgb(C('wind'),.16),len=w=>1+3*w/mx,nn=Math.max(3,Math.round((c1-c0)/3.2));G.out=4;
-   for(const q of Z){const a=q.a+gz,b=Math.min(q.y+gz,top);if(b-a<.05)continue;const L=len(q.w),o=face-sg*(L+.15),e=face-sg*.15,nz=Math.max(1,Math.round((b-a)/3));
+  if(s.wind&&c.W>0&&!env()){const Z=R.wz[d].zones,mx=Math.max(...Z.map(q=>q.w),1e-9),col=rgb(C('wind')),fa=rgb(C('wind'),.16),len=w=>1+3*w/mx,nn=Math.max(3,Math.round((c1-c0)/3.2));G.out=4;
+   Z.forEach((q,zi)=>{const a=q.a+gz,b=Math.min(q.y+gz,top);if(b-a<.05)return;const L=len(q.w),o=face-sg*(L+.15),e=face-sg*.15,nz=Math.max(1,Math.round((b-a)/3));
     for(let i=0;i<=nn;i++)for(let j=0;j<nz;j++){const u=c0+(c1-c0)*i/nn,h=a+(b-a)*(j+.5)/nz;arrow(at(o,u,h),at(e,u,h),col,1.8,.55)}
     quad(G.g,at(o,c0,a),at(o,c1,a),at(o,c1,b),at(o,c0,b),fa,0);for(const[u,v]of[[[c0,a],[c1,a]],[[c1,a],[c1,b]],[[c1,b],[c0,b]],[[c0,b],[c0,a]]])line(at(o,...u),at(o,...v),col,1);
-    text(at(o,(c0+c1)/2,(a+b)/2),fmt(q.w*c.W,2)+' kN/m²','wind',1,0,0,'center',1)}}
-  if(s.hor){const F=Fh(c,d),mx=Math.max(...F,1e-9),col=rgb(C('hor')),m2=(c0+c1)/2;G.lee=4.5;F.forEach((v,i)=>{if(i>n||v<.5)return;const a=f(at(lee,m2,z[i])),b=add(a,ma,1+3.5*v/mx);arrow(a,b,col,4,.9);text(b,fmt(v)+' kN','hor',2,X?(0):0,-10,'center',1)})}
-  if(s.vert){const A=p.geo.area,col=rgb(C('vert')),q=R.lev.map((l,i)=>i?{v:c.G*p.floors[i-1].g+(c.Q*l.Q+c.S*l.S)/A}:{v:c.G*p.geo.gbase}),mx=Math.max(...q.map(k=>k.v),1e-9),nx=Math.max(2,Math.round(g.bx/5e3)),ny=Math.max(2,Math.round(g.by/5e3));
+    text(at(o,(c0+c1)/2,(a+b)/2),(zi===Z.length-1?'Tuuli '+s.dir.replace('-','−')+': ':'')+fmt(q.w*c.W,2)+' kN/m²','wind',0,0,0,'center',1)})}
+  if(s.hor&&!env()){const F=Fh(c,d),mx=Math.max(...F,1e-9),col=rgb(C('hor')),m2=(c0+c1)/2;G.lee=4.5;F.forEach((v,i)=>{if(i>n||v<.5)return;const a=f(at(lee,m2,z[i])),b=add(a,ma,1+3.5*v/mx);arrow(a,b,col,4,.9);text(b,fmt(v)+' kN','hor',2,X?(0):0,-10,'center',1)})}
+  if(s.vert&&!env()){const A=p.geo.area,col=rgb(C('vert')),q=R.lev.map((l,i)=>i?{v:c.G*p.floors[i-1].g+(c.Q*l.Q+c.S*l.S)/A}:{v:c.G*p.geo.gbase}),mx=Math.max(...q.map(k=>k.v),1e-9),nx=Math.max(2,Math.round(g.bx/5e3)),ny=Math.max(2,Math.round(g.by/5e3));
    q.forEach((k,i)=>{if(i>n||!(k.v>.005))return;const h=i===n&&full?2.6*k.v/mx:Math.min(2.6,(z[i+1]-z[i])*.75)*k.v/mx;for(let a=0;a<=nx;a++)for(let b=0;b<=ny;b++){if(i<n&&a%nx&&b%ny)continue;const t=f([x0+(x1-x0)*a/nx,y0+(y1-y0)*b/ny,z[i]]);arrow(add(t,[0,0,h]),t,col,1.6,.45)}
-    text(f([sx?x1:x0,sy?y0:y1,z[i]+h*.6]),fmt(k.v,1)+' kN/m²','vert',i===n?1:3,sx?8:-8,0,sx?'left':'right',1)})}
+    text(f([sx?x1:x0,sy?y0:y1,z[i]+h*.6]),fmt(k.v,1)+' kN/m²','vert',i===n?1:3,sx===sy?8:-8,0,sx===sy?'left':'right',1)})}
   if(s.react){const q=R.walls.map(w=>[w,react(w)]),mx=Math.max(...q.flatMap(([,r])=>[Math.abs(r.qmax),Math.abs(r.qmin)]),1e-9),S=Math.min(6,Math.max(3,R.H*.22))/mx,vm=Math.max(...q.map(k=>k[1].V),1e-9);
    for(const[w,r]of q){const ps=rgb(C('re')),pl=rgb(C('pull')),P=u=>[w.x1+w.c*u,w.y1+w.s*u,0],q1=r.sg>0?r.qmin:r.qmax,q2=r.sg>0?r.qmax:r.qmin,qa=u=>q1+(q2-q1)*u/w.L,cut=q1*q2<0?[0,w.L*q1/(q1-q2),w.L]:[0,w.L];
     for(let i=1;i<cut.length;i++){const a=cut[i-1],b=cut[i],co=qa((a+b)/2)>=0?ps:pl,A=add(P(a),[0,0,-Math.abs(qa(a))*S]),Bq=add(P(b),[0,0,-Math.abs(qa(b))*S]),fc=[...co.slice(0,3),.28];quad(G.g,P(a),P(b),Bq,A,fc,0);line(A,Bq,co,1.8)}
     const k=Math.max(1,Math.round(w.L/1.3));for(let i=0;i<=k;i++){const u=w.L*i/k,v=qa(u),e=add(P(u),[0,0,-Math.abs(v)*S]);v>=0?arrow(e,P(u),ps,1.5,.45):arrow(P(u),e,pl,1.5,.45)}
     lo=Math.min(lo,-mx*S);const hv=r.V/vm;if(hv>.03){const m0=P(w.L/2),v=[-w.c*r.sg,-w.s*r.sg,0];arrow(add(m0,v,-(.6+1.8*hv)),add(m0,v,.6+1.8*hv),rgb(C('ink')),4,.8)}
-    text(add(P(w.L/2),[0,0,-Math.abs(qa(w.L/2))*S]),`${w.name}: N ${fmt(r.N)} · V ${fmt(r.V)} kN`,r.qmin<0?'pull':'re',w.id===sel?0:5-Math.min(2,r.N/3e3),0,12,'center',1)}}
+    text(add(P(w.L/2),[0,0,-Math.abs(qa(w.L/2))*S]),env()?`${w.name}: ${fmt(s.combo===-3?r.qmin:r.qmax)} kN/m`:`${w.name}: N ${fmt(r.N)} · V ${fmt(r.V)} kN`,r.qmin<0?'pull':'re',w.id===sel?0:5-Math.min(2,r.N/3e3),0,12,'center',1)}}
  }
  const e=s.wind||s.hor?6:s.dim?5:1;const e2=s.wind||s.hor?4.5:s.dim?2.5:1;G.bb=[x0-e,y0-e2,lo-.5,x1+e,y1+e2,top+1];G.lo=lo;
 }
@@ -104,7 +106,7 @@ const proj=q=>{const m=mat,w=m[3]*q[0]+m[7]*q[1]+m[11]*q[2]+m[15];if(w<.1)return
 function fit(){const b=G.bb;cam.t=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2];cam.d=80;
  for(let i=0;i<8;i++){matrix();let a=[9,9,-9,-9];for(let k=0;k<8;k++){const q=proj([b[k&1?3:0],b[k&2?4:1],b[k&4?5:2]]);if(q)a=[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])];else cam.d*=1.5}
   // reunoille tilaa teksteille ja painikkeille (px)
-  const left=Math.sin(cam.az)>=0,lab=s.dim&&cam.el<1.5?(W<560?66:80):10,pl=left?lab:12,pr=left?12:lab,pt=22,pb=52,{r,u}=basis(),q=Math.max((a[2]-a[0])/2/((W-pl-pr)/W),(a[3]-a[1])/2/((H-pt-pb)/H)),k=cam.d/(W/H<1?SC*W/H:SC);
+  const left=Math.sin(cam.az)>=0===Math.cos(cam.az)>=0,lab=s.dim&&cam.el<1.5?(W<560?66:80):10,pl=left?lab:12,pr=left?12:lab,pt=22,pb=52,{r,u}=basis(),q=Math.max((a[2]-a[0])/2/((W-pl-pr)/W),(a[3]-a[1])/2/((H-pt-pb)/H)),k=cam.d/(W/H<1?SC*W/H:SC);
   cam.t=add(add(cam.t,r,((a[0]+a[2])/2-q*(pl-pr)/W)*k*W/H),u,((a[1]+a[3])/2-q*(pb-pt)/H)*k);cam.d=Math.max(5,Math.min(900,cam.d*q))}}
 function size(w,h,r){W=w;H=h;for(const c of[cv,ov]){c.width=Math.round(w*r);c.height=Math.round(h*r)}gl.viewport(0,0,cv.width,cv.height);size.r=r}
 function draw(){
@@ -124,22 +126,26 @@ const req=()=>{if(!raf&&gl)raf=requestAnimationFrame(()=>{raf=0;if(!shown())retu
  if(!fitted){key=[Math.sin(cam.az)>=0,Math.cos(cam.az)>=0]+'';build();fit();fitted='1'}$('m3h').hidden=!draw()})};
 // --- paneeli
 const BT=[['slab','Välipohjat'],['dim','Mitat'],['lab','Seinien nimet'],['ghost','Läpikuultavat seinät'],['shell','Ulkokuori'],['cen','Kiertokeskiö'],['def','Siirtymä']],LT=[['wind','Tuulenpaine'],['hor','Vaakavoimat tasoilla'],['vert','Pystykuormat'],['react','Tukireaktiot']];
+const LD=['wind','hor','vert'],DN={'+X':'→ +X','-X':'← −X','+Y':'↑ +Y','-Y':'↓ −Y'};
 function panel(){
- const K=ok(),b=([k,n])=>`<button data-m3="${k}" aria-pressed="${!!s[k]}"${!K&&(k==='def'||k==='cen'||LT.some(q=>q[0]===k))?' disabled':''}>${n}</button>`;
+ const K=ok(),sx=$('m3t')?.querySelector('.scroll')?.scrollLeft||0,b=([k,n])=>`<button data-m3="${k}" aria-pressed="${!!s[k]&&!(env()&&LD.includes(k))}"${!K&&(k==='def'||k==='cen'||LT.some(q=>q[0]===k))?' disabled':''}>${n}</button>`;
  $('m3a').innerHTML=BT.map(b).join('');$('m3b').innerHTML=LT.map(b).join('');
  const nf=p.floors.length,op=(a,v)=>a.map(([x,n])=>`<option value="${esc(x)}"${String(x)===String(v)?' selected':''}>${esc(n)}</option>`).join('');
- $('m3s').innerHTML=(K?`<label>Yhdistelmä<select data-m3s="combo">${op(R.comb.map((c,i)=>[i,c.t+': '+c.n]),combo())}</select></label><label>Tuulen suunta<select data-m3s="dir">${op([['+X','+X'],['-X','−X'],['+Y','+Y'],['-Y','−Y']],s.dir)}</select></label><label>Seinien väri<select data-m3s="col">${op([['max','Puristus tai leikkaus'],['uC','Puristus'],['uV','Leikkaus'],['K','Kaatuminen'],['no','Yksi väri']],s.col)}</select></label>`:'')+(nf>1?`<label>Näytä kerrokset<select data-m3s="top">${op(p.floors.map((f,i)=>[i===nf-1?0:i+1,i===nf-1?'Kaikki':i?'1–'+(i+1):'1']),nTop()===nf?0:s.top)}</select></label>`:'');
+ $('m3d').innerHTML=K?`<span class="row" role="group" aria-label="Tuulen suunta"><span class="mut">Tuulen suunta</span>${Object.entries(DN).map(([k,n])=>`<button data-m3d="${k}" aria-pressed="${!env()&&s.dir===k}">${n}</button>`).join('')}</span><label class="row"><span class="mut">Yhdistelmä</span><select data-m3s="combo">${op([...R.comb.map((c,i)=>[i,c.t+': '+c.n]),[-2,'Määräävin: suurin viivakuorma'],[-3,'Määräävin: pienin viivakuorma tai veto']],env()?s.combo:combo())}</select></label>`:'';
+ $('m3s').innerHTML=(K?`<label>Seinien väri<select data-m3s="col">${op([['max','Puristus tai leikkaus'],['uC','Puristus'],['uV','Leikkaus'],['K','Kaatuminen'],['no','Yksi väri']],s.col)}</select></label>`:'')+(nf>1?`<label>Näytä kerrokset<select data-m3s="top">${op(p.floors.map((f,i)=>[i===nf-1?0:i+1,i===nf-1?'Kaikki':i?'1–'+(i+1):'1']),nTop()===nf?0:s.top)}</select></label>`:'');
  const sw=(k,t)=>`<span><i style="background:${PAL.d[k]}"></i>${t}</span>`,c=K?R.comb[combo()]:null,anyL=K&&LT.some(q=>s[q[0]]);
- $('m3l').innerHTML=(K&&s.col!=='no'?BIN.map((q,i)=>`<span><i style="background:${PAL.d.u[i]}"></i>${q[1]}</span>`).join(''):'')+(K?(s.wind?sw('wind','tuulenpaine'):'')+(s.hor?sw('hor','tuuli ja vinous tasoittain'):'')+(s.vert?sw('vert','pystykuorma'):'')+(s.react?sw('re','puristus')+sw('pull','veto')+`<span><i style="background:${PAL.d.ink}"></i>vaakareaktio V</span>`:''):'');
- const B=bend(lvl()),nt=[];if(anyL)nt.push('Kuormat ja reaktiot ovat valitun yhdistelmän laskenta-arvoja.');if(K&&s.wind&&!(c.W>0))nt.push('Valitussa yhdistelmässä ei ole tuulta.');if(K&&s.react)nt.push('Jokaiselle seinälle on valittu epäedullisin tuulen paikka, joten reaktiot eivät vaikuta täsmälleen samaan aikaan.');
+ $('m3l').innerHTML=(K&&s.col!=='no'?BIN.map((q,i)=>`<span><i style="background:${PAL.d.u[i]}"></i>${q[1]}</span>`).join(''):'')+(K?(s.wind&&!env()?sw('wind','tuulenpaine'):'')+(s.hor&&!env()?sw('hor','tuuli ja vinous tasoittain'):'')+(s.vert&&!env()?sw('vert','pystykuorma'):'')+(s.react?sw('re','puristus')+sw('pull','veto')+`<span><i style="background:${PAL.d.ink}"></i>vaakareaktio V</span>`:''):'');
+ const B=bend(lvl()),nt=[];if(K&&s.react&&env())nt.push(`Jokaisella seinällä näkyy se murtorajatilan yhdistelmä ja tuulen suunta, joka antaa ${s.combo===-3?'pienimmän':'suurimman'} viivakuorman. Tuuli voi kääntyä, joten ${s.combo===-3?'pienin':'suurin'} arvo voi osua seinän kumpaan päähän tahansa. Kuormat näkyvät, kun valitset yhden yhdistelmän tai tuulen suunnan.`);else if(anyL)nt.push('Kuormat ja reaktiot ovat valitun yhdistelmän laskenta-arvoja.');if(K&&!env()&&s.wind&&!(c.W>0))nt.push('Valitussa yhdistelmässä ei ole tuulta.');if(K&&!env()&&s.wind&&c.W>0&&p.wind.mode==='n'){const d=D().d,Z=R.wz[d].zones,b=(d==='X'?p.geo.by:p.geo.bx)/1e3;nt.push(Z.length>1?'Tuulenpaine pienenee alaspäin vyöhykkeittäin.':`Tuulenpaine on sama koko korkeudella, koska korkeus ${fmt(R.hb,2)} m ${R.hb<=b?`on enintään tuulta vastaan olevan sivun leveys ${fmt(b,2)} m (SFS-EN 1991-1-4, 7.2.2)`:'on enintään 15 m (RIL 201-1, kaava 5.3)'}.`)}if(K&&!env()&&s.react)nt.push('Jokaiselle seinälle on valittu epäedullisin tuulen paikka, joten reaktiot eivät vaikuta täsmälleen samaan aikaan.');
  if(B.k)nt.push(`Siirtymä on suurennettu ${fmt(B.k)}-kertaiseksi. Huipun suurin siirtymä ${D().d}-suunnassa on ${fmt(R.disp[D().d].v*1e3,1)} mm (KRT). Muoto on likimääräinen.`);if(!K)nt.push('Kuormat ja reaktiot tulevat näkyviin, kun lähtötiedot on korjattu.');
  $('m3n').textContent=nt.join(' ');
  const g=p.geo,z=lvl(),hh=z.at(-1)-z[0]+g.parapet/1e3,vol=p.walls.reduce((a,w)=>a+Math.hypot(w.x2-w.x1,w.y2-w.y1)*w.b*w.ehja/100,0)/1e6*z.at(-1),row=(a,b)=>`<tr>${td(a,b)}</tr>`;
  let h=`<div><h2>Rakennuksen mitat</h2>${tbl(['',''],[row('Leveys X × syvyys Y',`${fmt(g.bx/1e3,2)} × ${fmt(g.by/1e3,2)} m`),row('Korkeus maanpinnasta räystään yläreunaan',fmt(hh,2)+' m'),row('Korkeus anturan yläpinnasta kattotasoon',fmt(z.at(-1),2)+' m'),row('Kerroksia',nf),row('Kerrosala',fmt(g.area)+' m²'),row('Kerrosala yhteensä',fmt(g.area*nf)+' m²'),row('Korkeus / kapeampi sivu',fmt(hh/(Math.min(g.bx,g.by)/1e3),2)),row('Jäykistävien seinien betoni',fmt(vol)+' m³')])}</div>`;
  if(K){const{d}=D(),cs=R.comboSum[combo()],w=R.walls.find(w=>w.id===sel),sN=R.walls.reduce((a,w)=>a+react(w).N,0);
-  if(w){const r=react(w);h+=`<div><h2>${esc(sn(w))}: tukireaktiot</h2><p class="mut" style="margin-top:4px">${esc(c.t)}: ${esc(c.n)}, tuuli ${s.dir.replace('-','−')}. Valitse toinen seinä napauttamalla mallia.</p>${tbl(['',''],[row('N',fmt(r.N)+' kN'),row('V seinän suunnassa',fmt(r.V)+' kN'),row('M seinän suunnassa',fmt(r.M)+' kNm'),row('Viivakuorma q<sub>max</sub>',fmt(r.qmax)+' kN/m'),row('Viivakuorma q<sub>min</sub>',(r.qmin<0?'<span class="bad">':'<span>')+fmt(r.qmin)+' kN/m'+(r.qmin<0?' veto':'')+'</span>'),row('Vetoresultantti T',fmt(r.T)+' kN')])}<p style="margin-top:8px"><a href="#voimasuureet">Seinän voimasuureet</a></p></div>`}
-  h+=`<div><h2>Kuormat yhteensä</h2>${tbl(['',''],[row('Vaakavoima '+d+', tuuli ja vinous',fmt(d==='X'?cs.Fx:cs.Fy)+' kN'),row('Rungon pystykuorma',fmt(cs.N)+' kN'),row('Seinien reaktiot N yhteensä',fmt(sN)+' kN')])}<p style="margin:8px 0 4px"><a href="#perustukset">Kaikki perustuskuormat</a></p><p class="mut">${sN>cs.N?`Seinien reaktiot ovat ${fmt((sN/cs.N-1)*100)} % suuremmat kuin rungon pystykuorma. Tarkista kuormitusleveydet.`:`Seinille menee ${fmt(sN/cs.N*100)} % pystykuormasta. Loppu jää pilareille ja muille kantaville rakenteille tai puuttuu kuormitusleveyksistä.`}</p></div>`}
- $('m3i').innerHTML=h;
+  if(w){const r=react(w),T=w.cases.map((k,i)=>({...k.rows.at(-1),c:k.c,d:k.d,i})),U=T.filter(q=>q.c.t==='MRT'),hi=Math.max(...U.map(q=>q.qmax)),low=Math.min(...U.map(q=>q.qmin)),cur=env()?T.findIndex(q=>q.c===r.c&&q.d===r.d):2*combo()+(d==='Y'?1:0),B=(v,o)=>o?`<b>${fmt(v)}</b>`:fmt(v);
+   h+=`<div><h2>${esc(sn(w))}: tukireaktiot</h2><p class="mut" style="margin-top:4px">${env()?`Määräävin: ${esc(r.c.n)}, tuuli ${r.d}-suunnassa`:`${esc(c.t)}: ${esc(c.n)}, tuuli ${s.dir.replace('-','−')}`}. Valitse toinen seinä napauttamalla mallia.</p>${tbl(['',''],[row('N',fmt(r.N)+' kN'),row('V seinän suunnassa',fmt(r.V)+' kN'),row('M seinän suunnassa',fmt(r.M)+' kNm'),row('Viivakuorma q<sub>max</sub>',fmt(r.qmax)+' kN/m'),row('Viivakuorma q<sub>min</sub>',(r.qmin<0?'<span class="bad">':'<span>')+fmt(r.qmin)+' kN/m'+(r.qmin<0?' veto':'')+'</span>'),row('Vetoresultantti T',fmt(r.T)+' kN')])}</div>
+   <div id="m3t"><h3>Seinän ${esc(w.name.replace(/^Seinä /,''))} reaktiot eri yhdistelmillä</h3><p class="mut">Napauta riviä, niin se tulee malliin. Murtorajatilan suurin ja pienin viivakuorma on lihavoitu.</p>${tbl(['Yhdistelmä','Tuuli','N kN','V kN','M kNm','q<sub>max</sub> kN/m','q<sub>min</sub> kN/m'],T.map(q=>`<tr data-m3r="${q.i}" class="${q.i===cur?'on':''}">${td(`<button class="lk" aria-label="Näytä mallissa: ${esc(q.c.n)}, tuuli ${q.d}">${esc(q.c.t)}: ${esc(q.c.n)}</button>`,q.c.W>0?q.d:q.d+' (vinous)',fmt(q.N),fmt(q.V),fmt(q.M),B(q.qmax,q.c.t==='MRT'&&q.qmax===hi),B(q.qmin,q.c.t==='MRT'&&q.qmin===low))}</tr>`))}<p style="margin-top:8px"><a href="#voimasuureet">Seinän voimasuureet</a></p></div>`}
+  if(!env())h+=`<div><h2>Kuormat yhteensä</h2>${tbl(['',''],[row('Vaakavoima '+d+', tuuli ja vinous',fmt(d==='X'?cs.Fx:cs.Fy)+' kN'),row('Rungon pystykuorma',fmt(cs.N)+' kN'),row('Seinien reaktiot N yhteensä',fmt(sN)+' kN')])}<p style="margin:8px 0 4px"><a href="#perustukset">Kaikki perustuskuormat</a></p><p class="mut">${sN>cs.N?`Seinien reaktiot ovat ${fmt((sN/cs.N-1)*100)} % suuremmat kuin rungon pystykuorma. Tarkista kuormitusleveydet.`:`Seinille menee ${fmt(sN/cs.N*100)} % pystykuormasta. Loppu jää pilareille ja muille kantaville rakenteille tai puuttuu kuormitusleveyksistä.`}</p></div>`}
+ $('m3i').innerHTML=h;const q=$('m3t')?.querySelector('.scroll');if(q)q.scrollLeft=sx;
 }
 const save=()=>{try{localStorage.setItem('jaykistys-3d',JSON.stringify(s))}catch{}};
 const upd=()=>{if(tab!=='malli')return;panel();G=null;key='';req()};
@@ -166,13 +172,17 @@ if(!gl){$('m3w').innerHTML='<p class="msg warn">Selain ei tue 3D-piirtoa (WebGL)
 }
 // kuva vaalealla pohjalla raporttiin ja tulosteeseen
 function shot(w,h){const c0={...cam,t:[...cam.t]},o=[W,H,size.r||1];light=true;G=null;key='';size(w,h,2);if(!fitted){build();fit()}draw();const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);x.drawImage(ov,0,0);light=false;cam=c0;G=null;key='';size(...o);req();return c}
-$('malli').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.m3,v=t.dataset.v3;
- if(k){s[k]=s[k]?0:1;save();panel();G=null;if(k==='react'||k==='dim'||k==='wind'||k==='hor')fitted='';req();document.querySelector(`[data-m3="${k}"]`)?.focus({preventScroll:true});return}
+// kamera tuulen puolelle, jotta kuormitettu julkisivu näkyy
+const face=()=>{const a={'+X':-.95,'-X':.95,'+Y':.5,'-Y':Math.PI-.5}[s.dir];view(a,.42,0)};
+$('malli').addEventListener('click',e=>{const tr=e.target.closest('[data-m3r]');if(tr){const i=+tr.dataset.m3r;s.combo=i>>1;const d=i%2?'Y':'X',was=s.dir;if(s.dir[1]!==d)s.dir='+'+d;s.react=1;save();panel();if(was!==s.dir)face();else{G=null;fitted='';req()}document.querySelector(`[data-m3r="${i}"] button`)?.focus({preventScroll:true});return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.m3d){s.dir=t.dataset.m3d;if(env())s.combo=-1;if(R.comb[combo()].W<=0)s.combo=-1;if(!LT.some(q=>s[q[0]]))s.wind=1;save();panel();face();document.querySelector(`[data-m3d="${s.dir}"]`)?.focus({preventScroll:true});return}const k=t.dataset.m3,v=t.dataset.v3;
+ if(k){if(env()&&LD.includes(k)){s.combo=-1;s[k]=1}else s[k]=s[k]?0:1;save();panel();G=null;if(k==='react'||k==='dim'||k==='wind'||k==='hor')fitted='';req();document.querySelector(`[data-m3="${k}"]`)?.focus({preventScroll:true});return}
  if(v)return view(...{v:[.62,.42,0],e:[0,0,1],s:[Math.PI/2,0,1],a:[.62,-.38,0],y:[0,Math.PI/2,1]}[v]);
  if(t.id==='m3in')zoom(.8);if(t.id==='m3out')zoom(1.25);
  if(t.id==='m3full'){document.fullscreenElement?document.exitFullscreen():$('m3card').requestFullscreen().catch(()=>say('Koko näytön tila ei ole käytettävissä.'))}
  if(t.id==='m3png'&&gl)shot(Math.max(900,W),Math.max(900,W)*Math.min(1.3,H/W)).toBlob(b=>give(fname()+'_3D.png',b,'image/png'))});
-$('malli').addEventListener('change',e=>{const k=e.target.dataset.m3s;if(!k)return;s[k]=k==='combo'||k==='top'?+e.target.value:e.target.value;save();panel();G=null;if(k==='top')fitted='';req();document.querySelector(`[data-m3s="${k}"]`)?.focus({preventScroll:true})});
+$('malli').addEventListener('change',e=>{const k=e.target.dataset.m3s;if(!k)return;s[k]=k==='combo'||k==='top'?+e.target.value:e.target.value;if(k==='combo'&&env()){s.react=1;fitted=''}save();panel();G=null;if(k==='top')fitted='';req();document.querySelector(`[data-m3s="${k}"]`)?.focus({preventScroll:true})});
 addEventListener('beforeprint',()=>{panel();if(gl)try{$('m3p').src=shot(1000,720).toDataURL('image/png')}catch{}});
 return{upd,refit:()=>{fitted=''}};
 })();
