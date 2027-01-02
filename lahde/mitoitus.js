@@ -9,7 +9,7 @@ const Mitoitus = (() => {
 
   // --- anturat: murtorajatilan tasainen pohjapaine teholliselle pituudelle
   function anturat(p, R) {
-    const o = { sig: 200, h: 500, cover: 50, tan: .4, over: 0, ...(p.fnd || {}) }, m = mat(p), out = [];
+    const o = { sig: 600, h: 500, cover: 50, tan: .4, over: 0, ...(p.fnd || {}) }, m = mat(p), out = [];
     for (const w of R.walls) { if (w.f0 > 1) continue;
       const L = w.L + 2 * o.over / 1e3, cs = w.cases.map(c => ({ c: c.c, d: c.d, ...c.rows[R.n] })), M = cs.filter(c => c.c.t === 'MRT'), K = cs.filter(c => c.c.t === 'KRT');
       const pohja = (r, B, h) => { const W = 25 * B * L * h * (r.c.t === 'MRT' ? r.c.G : 1), N = r.N + W, Mb = r.M + r.V * h, e = N > 0 ? Mb / N : Infinity, Le = Math.max(0, L - 2 * e); return { W, N, Mb, e, Le, s: Le > .01 ? N / (B * Le) : Infinity, net: Le > .01 ? r.N / (B * Le) : Infinity }; };

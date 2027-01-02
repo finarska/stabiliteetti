@@ -534,7 +534,7 @@ const Mitoitus = (() => {
 
   // --- anturat: murtorajatilan tasainen pohjapaine teholliselle pituudelle
   function anturat(p, R) {
-    const o = { sig: 200, h: 500, cover: 50, tan: .4, over: 0, ...(p.fnd || {}) }, m = mat(p), out = [];
+    const o = { sig: 600, h: 500, cover: 50, tan: .4, over: 0, ...(p.fnd || {}) }, m = mat(p), out = [];
     for (const w of R.walls) { if (w.f0 > 1) continue;
       const L = w.L + 2 * o.over / 1e3, cs = w.cases.map(c => ({ c: c.c, d: c.d, ...c.rows[R.n] })), M = cs.filter(c => c.c.t === 'MRT'), K = cs.filter(c => c.c.t === 'KRT');
       const pohja = (r, B, h) => { const W = 25 * B * L * h * (r.c.t === 'MRT' ? r.c.G : 1), N = r.N + W, Mb = r.M + r.V * h, e = N > 0 ? Mb / N : Infinity, Le = Math.max(0, L - 2 * e); return { W, N, Mb, e, Le, s: Le > .01 ? N / (B * Le) : Infinity, net: Le > .01 ? r.N / (B * Le) : Infinity }; };
@@ -625,11 +625,12 @@ const TC=[['0','0: avomeri tai merelle avoin rannikko'],['I','I: järvi tai tasa
 const SAMPLE=$('sample').textContent,KEY='jaykistys-v1',fresh=()=>migrate(JSON.parse(SAMPLE));
 let p,sel=14,comboI=-1,fl=-1,R,hist=[],tab='runko';
 // Uudet kentät oletuksineen: vanha projektitiedosto avautuu ja antaa samat tulokset kuin ennen
-const LISA={mat:{rei:0,dist:0,klin:.5},slab:{span:'A',auto:0},soil:{nb:0,gam:18,K0:.5,q:10,gw:0,x0:1,x1:1,y0:1,y1:1},fnd:{sig:200,h:500,cover:50,tan:.4,over:0},acc:{cls:'A',psi:.3,psis:.2,z:0}},WALL={f0:1,f1:0,tm:0,bf:0,op:[]};
+const LISA={mat:{rei:0,dist:0,klin:.5},slab:{span:'A',auto:0},soil:{nb:0,gam:18,K0:.5,q:10,gw:0,x0:1,x1:1,y0:1,y1:1},fnd:{ol:1,sig:600,h:500,cover:50,tan:.4,over:0},acc:{cls:'A',psi:.3,psis:.2,z:0}},WALL={f0:1,f1:0,tm:0,bf:0,op:[]};
 const norm=q=>{for(const w of q.walls||[])for(const k in WALL)if(w[k]===undefined)w[k]=k==='op'?[]:WALL[k];return q};
 $('nav').innerHTML=TABS.map(([i,n])=>`<a href="#${i}" data-t="${i}">${n}</a>`).join('');
 const say=t=>{$('say').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('say').textContent='',4000)};
-const migrate=q=>{if(q&&typeof q==='object'){if(q.wind&&typeof q.wind==='object')q.wind={mode:'k',tc:'III',vb:21,cscd:1,meth:'max',asym:1,...q.wind};for(const k in LISA)if(k!=='mat'||(q.mat&&typeof q.mat==='object'))q[k]={...LISA[k],...(q[k]&&typeof q[k]==='object'?q[k]:{})};if(Array.isArray(q.walls))norm(q);q.snow={mode:'k',place:'',sk:2.5,ce:1,slope:0,este:0,...(q.snow&&typeof q.snow==='object'?q.snow:{})}}return q};
+const migrate=q=>{if(q&&typeof q==='object'){if(q.wind&&typeof q.wind==='object')q.wind={mode:'k',tc:'III',vb:21,cscd:1,meth:'max',asym:1,...q.wind};if(q.fnd&&typeof q.fnd==='object'&&!q.fnd.ol&&q.fnd.sig===200)q.fnd.sig=600; // ensimmäisen version oletus 200 kPa
+ for(const k in LISA)if(k!=='mat'||(q.mat&&typeof q.mat==='object'))q[k]={...LISA[k],...(q[k]&&typeof q[k]==='object'?q[k]:{})};if(Array.isArray(q.walls))norm(q);q.snow={mode:'k',place:'',sk:2.5,ce:1,slope:0,este:0,...(q.snow&&typeof q.snow==='object'?q.snow:{})}}return q};
 const valid=q=>q&&q.v===1&&['info','geo','wind','mat'].every(k=>q[k]&&typeof q[k]==='object')&&['types','other','floors','walls','combos'].every(k=>Array.isArray(q[k]))
  &&Object.values(q.geo).concat(Object.values(q.mat),['x','y','vb','cscd','asym'].map(k=>q.wind[k]),['sk','ce','slope','este'].map(k=>q.snow[k])).every(Number.isFinite)&&TC.some(t=>t[0]===q.wind.tc)&&['max','cf','cp'].includes(q.wind.meth)&&['A','X','Y'].includes(q.slab.span)&&Object.keys(JSON.parse(SAMPLE).geo).every(k=>k in q.geo)&&Object.keys(JSON.parse(SAMPLE).mat).every(k=>k in q.mat)
  &&q.floors.every(f=>[f.h,f.g,f.q].every(Number.isFinite))&&q.types.every(t=>Number.isFinite(t.g))&&q.other.every(o=>Number.isFinite(o.g)&&Number.isFinite(o.jm))&&q.combos.every(c=>[c.G,c.Q,c.S,c.W].every(Number.isFinite))

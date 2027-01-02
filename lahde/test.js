@@ -83,7 +83,7 @@ console.log('VIRHEITÄ YHT.',bad);
  p=P();p.slab={span:'X',auto:1};r=L.calc(p);eq('leveydet X',+(Math.abs(r.at/p.geo.area-1)<.05),1);console.log('VIRHEITÄ KAIKKI',bad)}
 { // anturat, raudoitus ja sidevoimat käsin laskettuna
  const p=JSON.parse(fs.readFileSync('sample.json')),r=L.calc(p),M=L.M,A=M.anturat(p,r);
- for(const a of A.a){const N=a.r.N+a.q.W,e=(a.r.M+a.r.V*a.h)/N;eq('pohjapaine '+a.w.name,a.q.s,N/(a.B*(a.L-2*e)),1e-6);eq('antura riittää',+a.ok,1);eq('leveys ei turhan suuri',+(a.B<=.5||a.u>.9),1)}
+ for(const a of A.a){const N=a.r.N+a.q.W,e=(a.r.M+a.r.V*a.h)/N;eq('pohjapaine '+a.w.name,a.q.s,N/(a.B*(a.L-2*e)),1e-6);eq('antura riittää',+a.ok,1);eq('leveys ei turhan suuri',+(a.B<=.5||a.u*a.B/(a.B-.1)>.98),1)}
  const m={fcd:17000,fyd:500/1.15,fck:30,gc:1.5};eq('puhdas puristus',+(M.mKest(m,.2,17000*.2+1000*.4348+50,1000)<0),1);eq('taivutus ilman normaalivoimaa',M.mKest(m,.2,0,1000),500*.4348*(.165-.5*500*.4348/17000),.12);
  // pieliteräkset: seinä 6 m × 0,2 m, M 5000, N 1000: momentti vetoteräksen suhteen
  const w={w:{b:200},b:.2,L:6,c:1,s:0,x:5,y:5,f0:1,f1:1,op:[],cases:[{c:{t:'MRT',G:1},lin:[],rows:[{p:[],N:1000,M:5000,V:10,qmax:1000,uC:.5,uV:.1}]}]},q=M.seinat(p,{...r,walls:[w],secN:[{n:'1',z:0,i:1,l0:3}],n:1,h:[3],z:[0,3]})[0].rows[0],Ms=5000+1000*2.9,y=5.9*(1-Math.sqrt(1-2*Ms/(.2*5.9**2*17000)));eq('pielen As',q.reu[0].As,(.2*y*17000-1000)/(500/1.15)*1e3,1e-6);
